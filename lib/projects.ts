@@ -115,13 +115,14 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     title: "Blueprint",
     description: "A volunteer CRM for UW Blueprint's nonprofits.",
     category: "work",
-    hasVideo: false,
+    hasVideo: true,
     year: 2026,
     tint: "#e4ecfd", // light Blueprint blue, the cover's own background
-    // The cover with a fine grain over its blue, like Blueprint's own
-    // imagery (2026-11-27). A new file name, so no image cache serves the
-    // old smooth one.
-    cover: "/images/projects/blueprint/cover-grain.webp",
+    // The still from the animated loop (blueprint.mp4, 2026-11-28): the
+    // filter moment, with the same fine grain over its blue as the earlier
+    // still. It shows before the video loads and with reduced motion on.
+    // The earlier still: /images/projects/blueprint/cover-grain.webp.
+    cover: "/images/projects/blueprint/cover-anim.webp",
   },
 ];
 
