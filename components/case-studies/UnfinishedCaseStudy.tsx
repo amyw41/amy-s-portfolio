@@ -20,7 +20,10 @@ export default function UnfinishedCaseStudy({ slug }: { slug: string }) {
       <CaseStudyHero
         title={project.title}
         subtitle={project.description}
-        heroSrc={project.cover}
+        // The home card's animated loop when it has one (Amy, 2026-11-30:
+        // Blueprint's header should be the video), else its still cover.
+        heroSrc={project.video ?? project.cover}
+        heroVideo={Boolean(project.video)}
         heroAlt={`${project.title} cover`}
         highlightColor={project.tint}
         meta={UNFINISHED_FACTS[slug] ?? []}

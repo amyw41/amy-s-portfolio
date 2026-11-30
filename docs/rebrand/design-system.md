@@ -27,7 +27,7 @@ Values are given at the 1536×696 laptop size. Layout spacing scales with the wi
 | Mobile tap cue | 45% black, black on hover |
 | Divider line | #000 |
 | Background | #fff |
-| Text selection | white text on raspberry `#e0408a` at 70% (softer than the full colour) |
+| Text selection | red text `#ae0c3d` on pale pink `#f9e6ec`: Amy's original red (`#ae0c24` on `#f9e6e8`) nudged slightly toward pink (2026-11-30) |
 | Accent (raspberry) | #e0408a: the foil's brand colour, kept as the site's accent (not used on its own yet) |
 
 ## Layout

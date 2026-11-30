@@ -51,6 +51,8 @@ interface ProjectSeed {
   /** Only when the cover isn't at the derived cover.webp path (a new file
    * name, so browsers and Next's image cache can't keep showing an old one). */
   cover?: string;
+  /** Same idea as cover: a renamed video file, so a cached old loop isn't shown. */
+  video?: string;
 }
 
 /**
@@ -118,11 +120,17 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     hasVideo: true,
     year: 2026,
     tint: "#e4ecfd", // light Blueprint blue, the cover's own background
-    // The still from the animated loop (blueprint.mp4, 2026-11-28): the
-    // filter moment, with the same fine grain over its blue as the earlier
-    // still. It shows before the video loads and with reduced motion on.
-    // The earlier still: /images/projects/blueprint/cover-grain.webp.
-    cover: "/images/projects/blueprint/cover-anim.webp",
+    // Animated loop v5 (2026-11-30): still camera, only the UI moves
+    // (filter menus, list narrows, Grace's profile opens). The cover is its
+    // filter-moment still, shown before the video loads and with reduced
+    // motion on. Earlier: blueprint.mp4 + cover-anim.webp (v1, 2026-11-28),
+    // cover-grain.webp (still).
+    // v9 (2026-11-30, v8 with 10px corners; v8 had softer stat cards and a smoother profile push): pitch style, no cursor. One fixed-size card: skill
+    // chips pop in, the list filters, Grace's profile slides in; then the
+    // card is pushed up and three impact cards pop up as their own frame.
+    // Earlier: v6 (card changed shape), v5 (still camera, cursor).
+    cover: "/images/projects/blueprint/cover-v9.webp",
+    video: "/images/projects/blueprint/blueprint-v9.mp4",
   },
 ];
 
@@ -140,7 +148,7 @@ export const PROJECTS: Project[] = PROJECT_SEEDS.map((seed) => ({
   category: seed.category,
   year: seed.year,
   cover: seed.cover ?? coverPath(seed.slug),
-  video: seed.hasVideo ? videoPath(seed.slug) : undefined,
+  video: seed.hasVideo ? (seed.video ?? videoPath(seed.slug)) : undefined,
   small: seed.small ?? false,
   tint: seed.tint,
   gallery: [], // TODO: case-study gallery assets
