@@ -117,20 +117,13 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     title: "Blueprint",
     description: "A volunteer CRM for UW Blueprint's nonprofits.",
     category: "work",
-    hasVideo: true,
+    hasVideo: false,
     year: 2026,
     tint: "#e4ecfd", // light Blueprint blue, the cover's own background
-    // Animated loop v5 (2026-11-30): still camera, only the UI moves
-    // (filter menus, list narrows, Grace's profile opens). The cover is its
-    // filter-moment still, shown before the video loads and with reduced
-    // motion on. Earlier: blueprint.mp4 + cover-anim.webp (v1, 2026-11-28),
-    // cover-grain.webp (still).
-    // v9 (2026-11-30, v8 with 10px corners; v8 had softer stat cards and a smoother profile push): pitch style, no cursor. One fixed-size card: skill
-    // chips pop in, the list filters, Grace's profile slides in; then the
-    // card is pushed up and three impact cards pop up as their own frame.
-    // Earlier: v6 (card changed shape), v5 (still camera, cursor).
-    cover: "/images/projects/blueprint/cover-v9.webp",
-    video: "/images/projects/blueprint/blueprint-v9.mp4",
+    // Still image of the filter menus (Amy, 2026-12-01: the animation had
+    // small misalignments). The animated loop is blueprint-v9.mp4 /
+    // cover-v9.webp if wanted later.
+    cover: "/images/projects/blueprint/cover-grain.webp",
   },
 ];
 
