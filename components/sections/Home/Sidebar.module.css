@@ -97,10 +97,9 @@
 /* Its company names (Amy, 2026-12-02): links in the footer credit's style
  * (FooterStrip.module.css .credit): the foil cloud at 200% 200%, clipped to
  * the letters, sliding with the mouse (--caption-shift). Each name starts
- * at its own patch (--caption-start, Sidebar.tsx), so they differ. Weight
- * 400 so the colour has letter to show in. */
+ * at its own patch (--caption-start, Sidebar.tsx), so they differ. Same
+ * weight as the rest of the caption (Amy: not thicker). */
 .captionLink {
-  font-weight: 400;
   color: transparent;
   background: var(--foil-cloud);
   background-size: 200% 200%;
