@@ -115,6 +115,10 @@
 .postcardWrap {
   position: relative;
   z-index: 1;
+  /* Only the card itself takes clicks: once it's lifted off to the middle,
+   * the empty spot it left lets clicks through to the dark (which closes
+   * it). */
+  pointer-events: none;
   width: 100%;
   padding-top: 12px;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.07));
@@ -136,6 +140,7 @@
   position: relative;
   display: block;
   width: 100%;
+  pointer-events: auto;
   cursor: pointer;
   transform-style: preserve-3d;
   touch-action: pan-y;
