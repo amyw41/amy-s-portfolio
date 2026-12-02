@@ -5,38 +5,46 @@ import { MESH_TOGGLE_MS } from "@/lib/motion";
 import styles from "./MeshDemo.module.css";
 
 /**
- * An on/off switch for CyberSea's 3D demo, in the CyberSea project's own
- * style: a small square-cornered track with a white/30% outline and a white
- * knob that slides across, the track filling blue (#3b82f6) when on, and
- * the state in 10px bold uppercase beside it.
+ * A two-way toggle for CyberSea's 3D demo, in the CyberSea project's own
+ * style (2026-12-02, Amy: on/off switches read as harder): both choices
+ * side by side in one square-cornered box with a white/30% outline, the
+ * chosen one filled blue (#3b82f6, white text), the other white/50%. The
+ * blue slides across to the one you pick over MESH_TOGGLE_MS. Labels in the
+ * panel's mono, 14px / -0.6px, uppercase.
  */
-export default function ModelSwitch({
+export default function ModelSwitch<T extends string>({
   label,
-  on,
-  onText = "On",
-  offText = "Off",
+  value,
+  options,
   onChange,
 }: {
   label: string;
-  on: boolean;
-  onText?: string;
-  offText?: string;
-  onChange: (on: boolean) => void;
+  value: T;
+  options: [{ value: T; text: string }, { value: T; text: string }];
+  onChange: (value: T) => void;
 }) {
+  const second = value === options[1].value;
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
+    <div
+      role="radiogroup"
       aria-label={label}
-      className={styles.switch}
+      className={styles.toggle}
+      data-second={second || undefined}
       style={{ "--toggle-ms": `${MESH_TOGGLE_MS}ms` } as CSSProperties}
-      onClick={() => onChange(!on)}
     >
-      <span className={styles.switchTrack} aria-hidden="true">
-        <span className={styles.switchKnob} />
-      </span>
-      <span className={styles.switchText}>{on ? onText : offText}</span>
-    </button>
+      <span className={styles.toggleFill} aria-hidden="true" />
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          className={styles.toggleOption}
+          onClick={() => onChange(o.value)}
+        >
+          {o.text}
+        </button>
+      ))}
+    </div>
   );
 }

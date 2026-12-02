@@ -117,80 +117,71 @@
   color: rgb(255 255 255 / 0.5);
 }
 
-.switch + .label {
+.toggle + .label {
   margin-top: 12px;
 }
 
-/* The switch (1.2× the first size, 2026-11-25): a 38 × 19 track (white/30%
- * outline, square), a 12px white knob that slides across; on, the track
- * fills blue. The state beside it, 12px bold uppercase. */
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-}
-
-.switchTrack {
+/* A two-way toggle (2026-12-02, instead of on/off switches): both choices
+ * side by side, equal widths, in one square box with a white/30% outline;
+ * the chosen one sits on a blue fill that slides across to it. Mono
+ * 14px / -0.6px uppercase; white on the blue, white/50% off it. */
+.toggle {
   position: relative;
-  display: block;
-  width: 38px;
-  height: 19px;
+  /* Both toggles as wide as the panel (so the widest sets it): the same
+   * width as each other, each half the same (Amy, 2026-12-02). */
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   border: 1px solid rgb(255 255 255 / 0.3);
   background: #2a2b22;
 }
 
-.switchKnob {
+.toggleFill {
   position: absolute;
-  top: 2.5px;
-  left: 2.5px;
-  width: 12px;
-  height: 12px;
-  background: #fff;
-}
-
-.switch[aria-checked="true"] .switchTrack {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
   background: #3b82f6;
-  border-color: #3b82f6;
 }
 
-.switch[aria-checked="true"] .switchKnob {
-  transform: translateX(19px);
+.toggle[data-second] .toggleFill {
+  transform: translateX(100%);
 }
 
-.switchText {
-  min-width: 41px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
+.toggleOption {
+  position: relative;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: -0.6px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  text-align: left;
+  color: rgb(255 255 255 / 0.5);
+  cursor: pointer;
 }
 
-.switch:hover .switchTrack {
-  border-color: rgb(255 255 255 / 0.6);
+.toggleOption:hover {
+  color: rgb(255 255 255 / 0.8);
 }
 
-.switch[aria-checked="true"]:hover .switchTrack {
-  border-color: #3b82f6;
+.toggleOption[aria-checked="true"] {
+  color: #fff;
+  cursor: default;
 }
 
-.switch:focus-visible {
+.toggleOption:focus-visible {
   outline: 2px solid #fff;
-  outline-offset: 3px;
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .switchKnob {
+  .toggleFill {
     transition: transform calc(var(--toggle-ms) * var(--slow, 1)) cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .switchTrack {
-    transition: background-color 150ms ease, border-color 150ms ease;
+  .toggleOption {
+    transition: color 150ms ease;
   }
 }

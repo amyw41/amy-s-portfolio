@@ -293,7 +293,10 @@
 .tape {
   position: absolute;
   top: 0;
-  left: 50%;
+  /* Centred on the stamp's top edge as it actually sits: the stamp's -4°
+   * tilt (round its middle) moves that edge's middle left by half its
+   * height × sin 4°, 4.4% of its width (330 / 260 / 2 × 0.07). */
+  left: 45.6%;
   z-index: 1;
   width: 30%;
   height: 24px;
@@ -372,8 +375,8 @@
   right: 0;
   margin: 0;
   font-family: var(--font-geist), system-ui, sans-serif;
-  font-weight: 400;
-  font-size: 24px;
+  font-weight: 500;
+  font-size: 18px;
   line-height: 1.2;
   letter-spacing: -0.6px;
   text-align: center;

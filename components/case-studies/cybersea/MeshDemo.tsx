@@ -94,19 +94,29 @@ export default function MeshDemo() {
       {loading && <p className={styles.loading}>Loading model…</p>}
 
       {/* The controls (Amy's sketch, in the CyberSea project's own style):
-          a small dark panel top right with two switches. */}
+          a small dark panel top right with two two-way toggles. */}
       <div className={styles.panel}>
         <p className={styles.panelTitle}>Settings</p>
         <p className={styles.label}>Mode</p>
         <ModelSwitch
-          label="Solid view"
-          on={mode === "solid"}
-          onText="Solid"
-          offText="Wire"
-          onChange={(solid) => setMode(solid ? "solid" : "wireframe")}
+          label="Mode"
+          value={mode}
+          options={[
+            { value: "wireframe", text: "Wire" },
+            { value: "solid", text: "Solid" },
+          ]}
+          onChange={setMode}
         />
-        <p className={styles.label}>Exploded</p>
-        <ModelSwitch label="Exploded view" on={split} onChange={setSplit} />
+        <p className={styles.label}>View</p>
+        <ModelSwitch
+          label="View"
+          value={split ? "exploded" : "whole"}
+          options={[
+            { value: "whole", text: "Whole" },
+            { value: "exploded", text: "Exploded" },
+          ]}
+          onChange={(v) => setSplit(v === "exploded")}
+        />
       </div>
 
     </div>
