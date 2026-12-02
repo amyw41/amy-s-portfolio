@@ -96,16 +96,26 @@
 
 /* Its company names (Amy, 2026-12-02): links filled with the foil cloud,
  * like the footer's credit, so they stand out of the muted line; weight
- * 400 so the colour has enough letter to show in. */
+ * 400 so the colour has enough letter to show in. The cloud is at least
+ * 180px wide (so even a short name shows several colours) and each name
+ * starts at its own patch of it (--caption-start, Sidebar.tsx); a mouse
+ * over it slides the colours with the pointer (--caption-shift). */
 .captionLink {
   font-weight: 400;
   color: transparent;
   background: var(--foil-cloud);
-  background-size: 200% 200%;
+  background-size: max(200%, 180px) 100%;
+  background-position: var(--caption-shift, var(--caption-start, 0%)) 50%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .captionLink {
+    transition: background-position calc(var(--caption-shift-ms) * var(--slow, 1)) ease-out;
+  }
 }
 
 /* ---------- headings and their items ---------- */

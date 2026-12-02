@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useId, useMemo, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { memo, useId, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { ChevronDown } from "lucide-react";
@@ -17,6 +17,7 @@ import {
   DROPDOWN_OPEN_S,
   OVAL_DRAW_S,
   slowTransition,
+  FOOTER_CREDIT_SHIFT_MS,
 } from "@/lib/motion";
 import { buildWobblyLinePath, buildWobblyPillPath, LINE_STROKE_WIDTH, PILL_VIEW_BOX } from "@/lib/wobbly";
 import BuzzPath from "@/components/ui/BuzzPath";
@@ -317,6 +318,44 @@ function CaseStudyRow({
   );
 }
 
+/** Where in the foil cloud each caption link starts (% across it), so the
+ * three names each show a different patch of colour. */
+const CAPTION_FOIL_START = [8, 52, 94];
+
+/** A company in the sidebar's caption: a link (new tab) filled with the foil
+ * cloud like the footer's credit, each at its own patch of it; with a mouse
+ * over it the colours slide through the letters with the pointer and ease
+ * back on leave. Reduced motion: it stays put. */
+function CaptionLink({ href, label, start }: { href: string; label: string; start: number }) {
+  const reduced = useReducedMotion() ?? false;
+  const ref = useRef<HTMLAnchorElement>(null);
+  const shift = (e: PointerEvent<HTMLAnchorElement> | null) => {
+    const el = ref.current;
+    if (!el || reduced || (e && e.pointerType !== "mouse")) return;
+    if (!e) {
+      el.style.removeProperty("--caption-shift");
+      return;
+    }
+    const box = el.getBoundingClientRect();
+    const t = box.width ? (e.clientX - box.left) / box.width : 0.5;
+    el.style.setProperty("--caption-shift", `${(t * 100).toFixed(1)}%`);
+  };
+  return (
+    <a
+      ref={ref}
+      className={styles.captionLink}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ "--caption-start": `${start}%`, "--caption-shift-ms": `${FOOTER_CREDIT_SHIFT_MS}ms` } as CSSProperties}
+      onPointerMove={shift}
+      onPointerLeave={() => shift(null)}
+    >
+      {label}
+    </a>
+  );
+}
+
 /** A page under Extra (About Me, Play), with the foil hover on its name
  * (components/ui/Foil) instead of a grey fade. */
 function ExtraLink({ href, label, seed }: { href: string; label: string; seed: number }) {
@@ -426,9 +465,7 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
           typeof part === "string" ? (
             part
           ) : (
-            <a key={i} className={styles.captionLink} href={part.href} target="_blank" rel="noopener noreferrer">
-              {part.label}
-            </a>
+            <CaptionLink key={i} href={part.href} label={part.label} start={CAPTION_FOIL_START[i % CAPTION_FOIL_START.length]} />
           ),
         )}
       </p>
