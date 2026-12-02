@@ -197,6 +197,17 @@
   transform: translate(var(--flat-x), var(--flat-y)) scale(var(--flat-s)) !important;
 }
 
+/* Closed and still: laid flat too (Postcard.tsx), only its tilt, so the
+ * photo is drawn sharp straight onto the page. */
+.postcardWrap[data-rest] .postcard {
+  transform: rotate(var(--rest-deg)) !important;
+  transform-style: flat;
+}
+
+.postcardWrap[data-rest] .stampBack {
+  visibility: hidden;
+}
+
 .postcardWrap[data-flat] .stampFront {
   visibility: hidden;
 }

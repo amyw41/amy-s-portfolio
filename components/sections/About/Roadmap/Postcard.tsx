@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { content } from "@/lib/content";
 import { FoilText, foilHostText, useFoil } from "@/components/ui/Foil";
 import { buildWobblyCurvePath, buildWobblyLinePath, LINE_STROKE_WIDTH } from "@/lib/wobbly";
@@ -317,6 +317,51 @@ export default function Postcard() {
   // Dragging: the card turns with the pointer.
   const drag = useRef<{ id: number; x0: number; r0: number; moved: boolean } | null>(null);
 
+  // Closed and still, the stamp lays itself flat too (Amy, 2026-12-02: the
+  // photo stayed blurry for seconds after it was turned or peeked): just
+  // its 2D tilt, no perspective, so the browser draws the photo straight
+  // onto the page, sharp, instead of keeping the stretched drawing it made
+  // while the card was turning. data-rest (CSS) switches it in the same
+  // frame; any turn or move takes it off again first.
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+    const values = [x, y, scale, rotate, rotateY];
+    const unrest = () => {
+      if (wrapRef.current) delete wrapRef.current.dataset.rest;
+    };
+    const checkRest = () => {
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const still =
+        !openRef.current &&
+        !drag.current?.moved &&
+        values.every((v) => !v.isAnimating()) &&
+        Math.abs(rotateY.get()) < 0.01 &&
+        Math.abs(x.get()) < 0.5 &&
+        Math.abs(y.get()) < 0.5 &&
+        Math.abs(scale.get() - 1) < 0.002;
+      if (still) wrap.dataset.rest = "";
+      else unrest();
+    };
+    // A frame after an animation ends, once framer has let go of it.
+    let raf = 0;
+    const later = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(checkRest);
+    };
+    checkRest();
+    const offs = values.flatMap((v) => [v.on("animationStart", unrest), v.on("animationComplete", later)]);
+    // A drag sets the turn directly (no animation).
+    offs.push(rotateY.on("change", (v) => Math.abs(v) >= 0.01 && unrest()));
+    return () => {
+      cancelAnimationFrame(raf);
+      offs.forEach((off) => off());
+    };
+    // The motion values and refs never change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("a, [data-close]")) return;
     drag.current = { id: e.pointerId, x0: e.clientX, r0: rotateY.get(), moved: false };
@@ -352,15 +397,16 @@ export default function Postcard() {
     if (Math.abs(turned) > 90) {
       flipTo(!open, dir);
     } else {
-      // Not far enough: spring back to the face it was on.
-      animate(rotateY, d.r0, spring);
+      // Not far enough: spring back to the face it was on (counted as done,
+      // so the stamp can lay flat, once it's visibly still).
+      animate(rotateY, d.r0, { ...spring, restDelta: 0.1 });
     }
   };
 
   // Hovered (mouse), the closed stamp peeks round.
   const peek = (on: boolean) => {
     if (open || reduced || drag.current?.moved) return;
-    animate(rotateY, on ? -ROADMAP_FLIP_PEEK_DEG : 0, spring);
+    animate(rotateY, on ? -ROADMAP_FLIP_PEEK_DEG : 0, { ...spring, restDelta: 0.1 });
   };
 
   // The back, laid out at the open size and scaled down to the stamp.
@@ -398,7 +444,12 @@ export default function Postcard() {
           frontRef.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
         }}
       />
-      <div ref={wrapRef} className={styles.postcardWrap} data-open={open || undefined}>
+      <div
+        ref={wrapRef}
+        className={styles.postcardWrap}
+        data-open={open || undefined}
+        style={{ "--rest-deg": `${REST_DEG}deg` } as CSSProperties}
+      >
         <motion.div
           className={styles.postcard}
           style={{ x, y, scale, rotate, rotateY, opacity, transformPerspective: 1600 }}
