@@ -82,13 +82,13 @@ function StampPaper() {
 // The hint's arrow, after HEYTEA's doodles: one short, loose pen stroke
 // bowing gently up and to the right, a plain open V for a head, stopping
 // short of the stamp (a HINT_W × HINT_H box; mirrored on phones, in CSS).
-const HINT_W = 60;
-const HINT_H = 32;
-const HINT_TIP: [number, number] = [57, 6];
+const HINT_W = 46;
+const HINT_H = 24;
+const HINT_TIP: [number, number] = [43, 4];
 const HINT_PATHS = [
-  buildWobblyCurvePath(671, [[[3, 30], [12, 15], [33, 6], HINT_TIP]], 0.15),
-  buildWobblyLinePath(672, HINT_TIP, [50, 2.5], 0.05),
-  buildWobblyLinePath(673, HINT_TIP, [51.5, 11.5], 0.05),
+  buildWobblyCurvePath(671, [[[2, 22], [9, 11], [25, 4], HINT_TIP]], 0.12),
+  buildWobblyLinePath(672, HINT_TIP, [37.5, 1], 0.05),
+  buildWobblyLinePath(673, HINT_TIP, [38, 9], 0.05),
 ];
 
 // The back's close ×.
@@ -142,6 +142,12 @@ const DRAG_SLOP = 4;
 export default function Postcard() {
   const reduced = useReducedMotion() ?? false;
   const [open, setOpen] = useState(false);
+  // Whether the tape shows: only once the stamp is fully back in its spot
+  // (Amy, 2026-12-02: not as it starts heading back). `flipRun` counts
+  // flips, so a close that's interrupted by a new open doesn't bring it
+  // back.
+  const [taped, setTaped] = useState(true);
+  const flipRun = useRef(0);
   // The closed stamp's width, and the open card's (px), once measured.
   const [size, setSize] = useState<{ closed: number; open: number } | null>(null);
 
@@ -208,10 +214,18 @@ export default function Postcard() {
   }, [size]);
 
   const flipTo = useCallback(
-    (next: boolean, dir = 1) => {
+    // By default it turns to the left (its left edge going away), the way
+    // it leans at rest and the way it peeks on hover, so the lean, the peek
+    // and the flip all point the same way (Amy, 2026-12-02).
+    (next: boolean, dir = -1) => {
       const t = next ? openTarget() : { x: 0, y: 0, scale: 1 };
       if (!t) return;
       setOpen(next);
+      const run = ++flipRun.current;
+      if (next) setTaped(false);
+      const settled = () => {
+        if (!next && run === flipRun.current) setTaped(true);
+      };
       if (reduced) {
         // Fade out, jump, fade in.
         animate(opacity, 0, { duration: ROADMAP_FLIP_FADE_S, ease: EASE_IN }).then(() => {
@@ -220,26 +234,33 @@ export default function Postcard() {
           scale.set(t.scale);
           rotate.set(next ? 0 : REST_DEG);
           rotateY.set(next ? 180 : 0);
-          animate(opacity, 1, { duration: ROADMAP_FLIP_FADE_S, ease: EASE_OUT });
+          animate(opacity, 1, { duration: ROADMAP_FLIP_FADE_S, ease: EASE_OUT }).then(settled);
         });
         return;
       }
-      animate(x, t.x, spring);
-      animate(y, t.y, spring);
-      animate(scale, t.scale, spring);
-      animate(rotate, next ? 0 : REST_DEG, spring);
-      // Keep turning the same way: open to the next half turn, close to the
-      // next whole one (then call it 0).
+      // One flip each way (Amy, 2026-12-02): open turns it half over;
+      // closing turns it straight back the way it came, to the nearest
+      // face-up angle, not on round again.
       const now = rotateY.get();
-      const target = next
-        ? (Math.round(now / 360) * 360 + 180 * dir)
-        : Math.round((now + 180 * dir) / 360) * 360;
+      const target = next ? Math.round(now / 360) * 360 + 180 * dir : Math.round(now / 360) * 360;
+      // The turn: a hover peek can take it over once it's back under the
+      // mouse, so the tape doesn't wait on it.
       animate(rotateY, target, {
         ...spring,
+        restDelta: 0.5,
         onComplete: () => {
-          if (!next) rotateY.set(0);
+          if (!next && run === flipRun.current) rotateY.set(0);
         },
       });
+      // The tape comes back once the stamp has landed in its spot: moved,
+      // shrunk and tilted back (each counted as done once it's visibly still,
+      // half a pixel or degree).
+      Promise.all([
+        animate(x, t.x, { ...spring, restDelta: 0.5 }),
+        animate(y, t.y, { ...spring, restDelta: 0.5 }),
+        animate(scale, t.scale, { ...spring, restDelta: 0.002 }),
+        animate(rotate, next ? 0 : REST_DEG, { ...spring, restDelta: 0.1 }),
+      ]).then(settled);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [openTarget, reduced],
@@ -435,7 +456,7 @@ export default function Postcard() {
           className={styles.tape}
           aria-hidden="true"
           initial={false}
-          animate={{ opacity: open ? 0 : 1 }}
+          animate={{ opacity: taped ? 1 : 0 }}
           transition={{ duration: ROADMAP_FLIP_TAPE_S, ease: EASE_OUT }}
         />
       </div>

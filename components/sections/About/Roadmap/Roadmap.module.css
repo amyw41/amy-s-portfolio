@@ -91,7 +91,7 @@
 /* The arrow sets off from the middle of the words. */
 .hintArrow {
   display: block;
-  margin-left: calc(50% - 3px);
+  margin-left: calc(50% - 2px);
   overflow: visible;
 }
 
@@ -648,7 +648,7 @@
   }
 
   .hintArrow {
-    margin-left: calc(50% - 57px);
+    margin-left: calc(50% - 44px);
     transform: scaleX(-1);
   }
 

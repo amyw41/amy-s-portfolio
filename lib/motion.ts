@@ -402,7 +402,8 @@ export const ROADMAP_POPUP_IN_S = 0.22;
 export const ROADMAP_POPUP_OUT_S = 0.15;
 // The taped stamp flips over (like a card) to Amy's blurb on its back:
 // clicking it peels it off its tape and it turns over on a spring
-// (ROADMAP_FLIP_STIFFNESS, ROADMAP_FLIP_DAMPING: a little overshoot) while
+// (ROADMAP_FLIP_STIFFNESS, ROADMAP_FLIP_DAMPING: critically damped, so it
+// settles in one flip with no wobble past it; 2026-12-02) while
 // it grows to the middle of the window. Dragging it sideways turns it with
 // the pointer (ROADMAP_FLIP_DRAG_DEG_PER_PX); let go past halfway and it
 // flips, short of that it springs back. Hovered, it peeks round by
@@ -410,7 +411,7 @@ export const ROADMAP_POPUP_OUT_S = 0.15;
 // motion: no turning; it fades out and back in at its new place over
 // ROADMAP_FLIP_FADE_S.
 export const ROADMAP_FLIP_STIFFNESS = 140;
-export const ROADMAP_FLIP_DAMPING = 18;
+export const ROADMAP_FLIP_DAMPING = 24;
 export const ROADMAP_FLIP_DRAG_DEG_PER_PX = 0.6;
 export const ROADMAP_FLIP_PEEK_DEG = 14;
 export const ROADMAP_FLIP_TAPE_S = 0.15;
