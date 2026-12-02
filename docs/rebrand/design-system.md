@@ -41,7 +41,7 @@ Horizontal spacing scales with the window's width (vw), vertical spacing with it
 | Divider | hand-drawn black line, 0.6px (the jar's ink weight), gently wobbling up to ~1.4px either side of straight, buzzing; inset `clamp(8px, 2.3dvh, 28px)` (16px @696) from the top and bottom of the screen (none on phones) |
 | Sidebar padding, left/right | `clamp(18px, 1.823vw, 28px)` (28px @1536, and no wider on bigger screens) |
 | Sidebar padding, top/bottom | `clamp(24px, 6.9dvh, 80px)` (48px @696; the divider starts 32px above the name there) |
-| Mobile breakpoint | below 768px it's one plain scrolling page, nothing sticky (2026-12-02, Amy): the jar first (its box just the jar's height plus 24px above and below: `calc(70vw * 2257 / 1600 + 48px)`), then the sidebar, then "what's inside?" and the cards in one column, then the footer. No jar / work switch, no tap cues and no switch animation on phones; the jar's load-in stays |
+| Mobile breakpoint | below 768px it's one plain scrolling page, nothing sticky (2026-12-02, Amy): the star and the intro first (24px from the top, 16px in), then the jar (its box just the jar's height plus 24px above and below: `calc(70vw * 2257 / 1600 + 48px)`), then the rest of the sidebar (the icons, the menu, the caption), then "what's inside?" and the cards in one column, then the footer. No jar / work switch, no tap cues and no switch animation on phones; the jar's load-in stays |
 
 ## Phones feel native (site-wide, 2026-12-02)
 
