@@ -119,7 +119,7 @@
  * lifted by a scroll-linked animation, which trailed the scroll by a
  * frame.) [data-work-view] is the work view, only there once the jar has
  * left; jar mode stays one fixed screen. */
-@media (min-width: 768px) {
+@media (min-width: 1072px) {
   .frame:has([data-work-view]) {
     overflow-x: hidden;
     overflow-y: auto;
@@ -151,7 +151,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1071px) {
   /* Sidebar in normal flow on top, then a fixed-height stage — the page
    * scrolls. The stage needs a definite height: .jarWrapper's cqh resolves
    * against it under size containment. */
@@ -173,9 +173,10 @@
    * stays in its own box. */
   .stage {
     order: -1;
-    /* Just the jar's height (it's 70% of the width wide) plus 24px above
-     * and below, so the first screen isn't mostly empty. */
-    height: calc(70vw * 2257 / 1600 + 48px);
+    /* Just the jar's height (it's 70% of the width wide, at most 420px on
+     * a tablet) plus 24px above and below, so the first screen isn't mostly
+     * empty. */
+    height: calc(min(70vw, 420px) * 2257 / 1600 + 48px);
     overflow: clip;
   }
 }

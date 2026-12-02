@@ -270,7 +270,7 @@
 /* Below the 696px laptop height the big gaps already shrink with the
  * window; on a really short one they shrink a little faster still, so
  * everything fits without the sidebar scrolling. */
-@media (min-width: 768px) and (max-height: 660px) {
+@media (min-width: 1072px) and (max-height: 660px) {
   .sidebar {
     --section-gap: 3dvh;
     --group-gap: 10px;
@@ -280,7 +280,7 @@
 /* ---------- mobile: stacks on top ---------- */
 
 /* Same structure, just in normal flow above the stage (the page scrolls). */
-@media (max-width: 767px) {
+@media (max-width: 1071px) {
 
   /* The intro's line breaks are laid out for the desktop sidebar's width;
    * on a phone it just wraps. */

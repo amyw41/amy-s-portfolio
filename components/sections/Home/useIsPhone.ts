@@ -2,9 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-/** The phone layout (Home.module.css's 767px breakpoint): the jar on top,
+/** The phone layout (Home.module.css's 1071px breakpoint): the jar on top,
  * everything else under it in one scrolling page, no jar / work switch. */
-const PHONE_QUERY = "(max-width: 767px)";
+const PHONE_QUERY = "(max-width: 1071px)";
 
 function subscribe(onChange: () => void) {
   const mq = window.matchMedia(PHONE_QUERY);

@@ -34,7 +34,7 @@
  * page's scroll (Home.module.css), and the footer at its end reaches back
  * under the sidebar's column to span the whole window (the sidebar has
  * been pushed up out of its way by then). */
-@media (min-width: 768px) {
+@media (min-width: 1072px) {
   .work {
     position: relative;
     inset: auto;
@@ -246,14 +246,14 @@
   color: rgba(0, 0, 0, 0.55);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1071px) {
   .footerPlace {
     margin-top: 32px;
     margin-inline: -16px;
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1071px) {
   .work {
     padding: 24px 16px 0;
   }

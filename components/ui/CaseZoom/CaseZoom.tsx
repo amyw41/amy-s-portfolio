@@ -55,7 +55,7 @@ interface CaseZoomValue {
 }
 
 const CaseZoomContext = createContext<CaseZoomValue | null>(null);
-
+
 /** Case studies already prefetched this visit (CaseZoom's prefetch). */
 const prefetched = new Set<string>();
 
@@ -166,7 +166,7 @@ export default function CaseZoomProvider({ children }: { children: ReactNode }) 
   const start = useCallback<CaseZoomValue["start"]>(
     ({ href, slug: target, from, src }) => {
       if (!ZOOM_ENABLED || phase !== "idle") return false;
-      if (!window.matchMedia("(min-width: 768px)").matches) return false;
+      if (!window.matchMedia("(min-width: 1072px)").matches) return false;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
 
       // The copy starts exactly over the clicked thumbnail: its own

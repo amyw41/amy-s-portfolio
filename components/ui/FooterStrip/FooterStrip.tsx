@@ -25,8 +25,12 @@ export default function FooterStrip({
   className = "",
   onBackToTop,
   showBackToTop = true,
+  minimal = false,
   ref,
 }: {
+  /** Just the carousel and the credit: no links, no "back to top" (home's
+   * phone and tablet layout, Amy 2026-12-02). */
+  minimal?: boolean;
   /** Off where the page has its own "back to top" (the case studies' floating
    * one, components/ui/BackToTop). */
   showBackToTop?: boolean;
@@ -43,12 +47,14 @@ export default function FooterStrip({
     });
   return (
     <footer ref={ref} className={`${gaegu.variable} ${styles.strip} ${className}`}>
+      {!minimal && (
       <nav className={styles.links} aria-label={content.en.sidebar.social.label}>
         {LINKS.map((link, i) => (
           <FooterLink key={link.href} href={link.href} label={link.label} seed={40 + i} />
         ))}
       </nav>
-      {showBackToTop && (
+      )}
+      {showBackToTop && !minimal && (
       <div className={styles.backToTop}>
         <ScrollHint
           shown
@@ -63,7 +69,7 @@ export default function FooterStrip({
       )}
       {/* Without its own, the spot where a floating "back to top" docks
        * (components/ui/BackToTop) as the footer scrolls up to it. */}
-      {!showBackToTop && <div className={`${styles.backToTop} ${styles.dock}`} data-back-to-top-dock />}
+      {!showBackToTop && !minimal && <div className={`${styles.backToTop} ${styles.dock}`} data-back-to-top-dock />}
       <FooterCarousel />
       <FooterCredit />
     </footer>

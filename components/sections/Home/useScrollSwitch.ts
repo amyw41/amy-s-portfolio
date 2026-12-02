@@ -17,7 +17,7 @@ import {
 
 /** The desktop layout: one fixed screen, where the page itself never
  * scrolls. Below this the page scrolls normally and the cue is the switch. */
-const DESKTOP_QUERY = "(min-width: 768px)";
+const DESKTOP_QUERY = "(min-width: 1072px)";
 
 /** Whether input at `target` will scroll the page in direction `dir` (1 =
  * down, -1 = up) instead of switching: in work mode the whole home frame

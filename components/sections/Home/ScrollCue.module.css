@@ -66,7 +66,7 @@
   pointer-events: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1072px) {
   .cue {
     display: none;
   }

@@ -123,8 +123,8 @@ const EQUAL_TILES: Tile[] = [...PROJECTS.map(projectTile), ...SMALL_TILES.filter
 /** The cover's `sizes`, big and small cards. Shared by the cards and the
  * preload below, so the preload fetches the very file the card will ask for
  * (next/image serves a resized copy per width, not the original). */
-const BIG_SIZES = "(max-width: 767px) 100vw, 680px";
-const SMALL_SIZES = "(max-width: 767px) 50vw, 340px";
+const BIG_SIZES = "(max-width: 1071px) 100vw, 680px";
+const SMALL_SIZES = "(max-width: 1071px) 50vw, 340px";
 
 /** Every card's cover and video, so they can all be loaded before the
  * cards come in. */
@@ -412,7 +412,7 @@ export default function WorkGrid({
       {/* The end of the list: the footer, scrolling up into view after the
        * cards. */}
       {footerReady ? (
-        <FooterStrip className={styles.footerPlace} onBackToTop={() => onJumpToJar?.()} />
+        <FooterStrip className={styles.footerPlace} minimal={stacked} onBackToTop={() => onJumpToJar?.()} />
       ) : (
         <div className={styles.footerPlace} style={{ height: "50dvh", background: "#000" }} aria-hidden="true" />
       )}
