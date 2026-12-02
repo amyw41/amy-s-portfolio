@@ -148,12 +148,35 @@ export default function Postcard() {
   // back.
   const [taped, setTaped] = useState(true);
   const flipRun = useRef(0);
+  // Once it's open and still, the card lays itself flat (Amy, 2026-12-02:
+  // the blurb read blurry): a plain 2D move-and-grow with the back shown
+  // face on, no 3D turn or perspective, so the browser draws the text
+  // sharp at its real size instead of stretching a smaller drawing of it.
+  // Done in CSS (data-flat, with the place in --flat-x/-y/-s) so it switches
+  // in the same frame as framer's own transform; unflat() puts the 3D
+  // turn back before the card moves again.
+  const flatRef = useRef(false);
   // The closed stamp's width, and the open card's (px), once measured.
   const [size, setSize] = useState<{ closed: number; open: number } | null>(null);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+
+  const flatten = () => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    wrap.style.setProperty("--flat-x", `${x.get()}px`);
+    wrap.style.setProperty("--flat-y", `${y.get()}px`);
+    wrap.style.setProperty("--flat-s", `${scale.get()}`);
+    wrap.dataset.flat = "";
+    flatRef.current = true;
+  };
+  const unflat = () => {
+    if (!flatRef.current) return;
+    delete wrapRef.current?.dataset.flat;
+    flatRef.current = false;
+  };
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -209,6 +232,7 @@ export default function Postcard() {
     x.set(t.x);
     y.set(t.y);
     scale.set(t.scale);
+    if (flatRef.current) flatten();
     // Only on a resize; the open itself animates there.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size]);
@@ -220,11 +244,14 @@ export default function Postcard() {
     (next: boolean, dir = -1) => {
       const t = next ? openTarget() : { x: 0, y: 0, scale: 1 };
       if (!t) return;
+      unflat();
       setOpen(next);
       const run = ++flipRun.current;
       if (next) setTaped(false);
       const settled = () => {
-        if (!next && run === flipRun.current) setTaped(true);
+        if (run !== flipRun.current) return;
+        if (next) flatten();
+        else setTaped(true);
       };
       if (reduced) {
         // Fade out, jump, fade in.
@@ -302,6 +329,7 @@ export default function Postcard() {
     if (!d.moved && Math.abs(dx) < DRAG_SLOP) return;
     if (!d.moved) {
       d.moved = true;
+      unflat();
       e.currentTarget.setPointerCapture(e.pointerId);
     }
     rotateY.stop();

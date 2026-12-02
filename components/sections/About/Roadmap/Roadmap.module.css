@@ -185,6 +185,20 @@
   pointer-events: none;
 }
 
+/* Open and still: laid flat (Postcard.tsx), a plain 2D move-and-grow with
+ * the back face on, so its text is drawn sharp at its real size. */
+.postcardWrap[data-flat] .postcard {
+  transform: translate(var(--flat-x), var(--flat-y)) scale(var(--flat-s)) !important;
+}
+
+.postcardWrap[data-flat] .stampFront {
+  visibility: hidden;
+}
+
+.postcardWrap[data-flat] .stampBack {
+  transform: none;
+}
+
 .postcardWrap[data-open] .stampBack {
   pointer-events: auto;
 }
