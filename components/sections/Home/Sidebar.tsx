@@ -409,7 +409,8 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
       </ul>
 
       <nav className={styles.menu} aria-label="Main">
-        {/* Experience and Works start open; Extra opens on click. */}
+        {/* All three start open (Extra since 2026-12-02, so About Me and
+         * Play show straight away). */}
         <DropdownGroup
           title={copy.experience.heading}
           seed={20}
@@ -439,6 +440,7 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
             <ExtraLink key="about" href="/about" label={copy.nav.about} seed={70} />,
             <ExtraLink key="play" href="/playground" label={copy.nav.play} seed={71} />,
           ]}
+          defaultOpen
         />
       </nav>
     </aside>

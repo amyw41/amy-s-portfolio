@@ -284,9 +284,10 @@ export default function MapStage() {
       <svg className={styles.paperSvg} viewBox={`0 0 ${PAPER_W} ${PAPER_H}`} preserveAspectRatio="none" aria-hidden="true">
         <path className={styles.paperFill} d={PAPER_PATH} strokeWidth={LINE_STROKE_WIDTH} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      {/* The title, above the paper rather than on it (Amy, 2026-12-02). */}
-      <h1 className={styles.title}>{"Amy's Life Map"}</h1>
       <div className={styles.mapBox}>
+        {/* The title, on the paper in the open space south of the border
+         * (Amy, 2026-12-02). */}
+        <h1 className={styles.title}>{"Amy's Life Map"}</h1>
         {/* The map drawing: Amy's own image, or the placeholder. */}
         {ROADMAP_MAP ? (
           // eslint-disable-next-line @next/next/no-img-element

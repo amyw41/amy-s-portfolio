@@ -359,21 +359,19 @@
   stroke-dasharray: 7 6;
 }
 
-/* The map's title, hand-lettered, centred just above the paper (off the
- * drawing), turned back level against the paper's tilt. */
+/* The map's title, on the paper in the bottom left, in the open space
+ * south of the border. */
 .title {
   position: absolute;
-  bottom: calc(100% + 10px);
-  left: 0;
-  right: 0;
-  transform: rotate(-1.5deg);
+  bottom: 2%;
+  left: 6%;
   margin: 0;
   font-family: var(--font-geist), system-ui, sans-serif;
   font-weight: 400;
   font-size: 24px;
   line-height: 1.2;
   letter-spacing: -0.6px;
-  text-align: center;
+  text-align: left;
 }
 
 /* ---------- pins ---------- */
@@ -626,13 +624,8 @@
     transform: none;
   }
 
-  /* Above the paper's top right: the photo overlaps its top left. */
   .title {
     font-size: 22px;
-    bottom: calc(100% + 6px);
-    left: auto;
-    right: 4px;
-    text-align: right;
   }
 
   /* Off the stamp's right (there's no room to its left), the arrow
