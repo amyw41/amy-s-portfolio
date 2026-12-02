@@ -5,20 +5,25 @@ import { gaegu, geist } from "@/lib/fonts";
 import MapStage from "./MapStage";
 import Postcard from "./Postcard";
 import styles from "./Roadmap.module.css";
-import { FoilText, foilHostText, useFoil } from "@/components/ui/Foil";
+import { buildWobblyLinePath } from "@/lib/wobbly";
 
-/** The way home: Amy's star and "Home", just above the photo, with the
- * site's foil hover on the word (components/ui/Foil), like the sidebar. */
-function HomeLink() {
-  const foil = useFoil(681);
+// The way home: the same hand-drawn ← as the case studies' (CaseStudyKit.tsx
+// BackArrow), in the top left corner where theirs sits (Amy, 2026-12-02:
+// instead of "★ Home").
+const BACK = 18;
+const BACK_PATHS = [
+  buildWobblyLinePath(131, [BACK - 1, BACK / 2], [1.5, BACK / 2], 0.2),
+  buildWobblyLinePath(132, [7, 3.5], [1.5, BACK / 2], 0.15) + " " + buildWobblyLinePath(133, [1.5, BACK / 2], [7, BACK - 3.5], 0.15),
+];
+
+function BackHome() {
   return (
-    <Link href="/" className={styles.home} aria-label="Back to the home page">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/logos/black-star.png" alt="" draggable={false} />
-      {/* The word is the foil's host, so the gradient lines up with it. */}
-      <span className={foilHostText} {...foil.handlers}>
-        <FoilText foil={foil}>Home</FoilText>
-      </span>
+    <Link href="/" className={styles.back} aria-label="Back home">
+      <svg width={BACK} height={BACK} viewBox={`0 0 ${BACK} ${BACK}`} fill="none" aria-hidden="true">
+        {BACK_PATHS.map((d, i) => (
+          <path key={i} d={d} stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+      </svg>
     </Link>
   );
 }
@@ -26,16 +31,16 @@ function HomeLink() {
 /**
  * The About page, "Amy's roadmap" (docs/rebrand/design-system.md "About
  * page"), after Amy's sketch: one scene in the middle of the window, her
- * photo taped on like a print, overlapping the map's paper, with "★ home"
- * above it. Like a canvas: no footer.
+ * photo taped on as a stamp, overlapping the map's paper, and the case
+ * studies' ← back home in the top left. Like a canvas: no footer.
  */
 export default function Roadmap() {
   return (
     <div className={`${geist.variable} ${gaegu.variable} ${styles.page}`}>
       <div className={styles.frame}>
+        <BackHome />
         <main className={styles.scene}>
           <div className={styles.stampSpot}>
-            <HomeLink />
             <Postcard />
           </div>
           <MapStage />
