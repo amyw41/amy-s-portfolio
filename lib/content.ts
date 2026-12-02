@@ -134,7 +134,7 @@ export const content = {
     // repeated here — Bio.tsx reads those straight from footer.links
     // above, one shared source instead of two copies that could drift.
     about: {
-      heading: "hello! i'm amy",
+      heading: "Hello! I'm Amy",
       paragraphs: {
         intro: "I like pretty things and cool people... so I like design!",
         perfectionist: {
@@ -146,9 +146,9 @@ export const content = {
         knownAs: {
           intro: "I'm also known as...",
           bullets: [
-            "a dancer! I'm currently re-learning ballet pointe",
-            "an overthinker. I'm a big fan of lore (harry potter, hunger games, just finished aot... talk about it with me)",
-            "an engineer. I'm studying Management Engineering at Waterloo!",
+            "A dancer! I'm currently re-learning ballet pointe",
+            "An overthinker. I'm a big fan of lore (Harry Potter, The Hunger Games, just finished AoT... talk about it with me)",
+            "An engineer. I'm studying Management Engineering at Waterloo!",
           ],
         },
         contact: {

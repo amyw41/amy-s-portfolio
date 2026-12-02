@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSPrope
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { geist } from "@/lib/fonts";
-import { ROADMAP_MAP, ROADMAP_STOPS, type RoadmapStop } from "@/lib/roadmap";
+import { ROADMAP_MAP, ROADMAP_PIN_POPUP, ROADMAP_STOPS, type RoadmapStop } from "@/lib/roadmap";
 import { buildWobblyLinePath, LINE_STROKE_WIDTH } from "@/lib/wobbly";
 import {
   EASE_IN,
@@ -111,10 +111,13 @@ function Pin({
         data-pin
         data-open={open || undefined}
         aria-label={`${stop.place}: ${stop.marker.caption}`}
-        aria-haspopup="dialog"
+        aria-haspopup={ROADMAP_PIN_POPUP ? "dialog" : undefined}
+        data-popup={ROADMAP_PIN_POPUP || undefined}
+        tabIndex={ROADMAP_PIN_POPUP ? undefined : -1}
+        aria-hidden={ROADMAP_PIN_POPUP ? undefined : true}
         initial={reduced ? false : "drop"}
         animate={grown ? "lift" : "rest"}
-        whileTap={reduced ? undefined : "press"}
+        whileTap={reduced || !ROADMAP_PIN_POPUP ? undefined : "press"}
         onAnimationComplete={(def) => def === "rest" && setLanded(true)}
         onPointerDown={(e: PointerEvent) => (pointer.current = e.pointerType)}
         onPointerEnter={(e: PointerEvent) => e.pointerType === "mouse" && onHover(stop.id)}
@@ -138,8 +141,8 @@ function Pin({
         animate={{ opacity: 1 }}
         transition={slowTransition({ duration: 0.3, ease: EASE_OUT, delay: PIN_DELAYS[index] + ROADMAP_PIN_POP_S * 0.5 })}
       >
+        {/* Just the place: nothing more comes up on hover (Amy, 2026-12-02). */}
         <span className={styles.pinLabel}>{stop.place}</span>
-        <span className={styles.pinCaption}>{stop.marker.caption}</span>
       </motion.span>
     </div>
   );
@@ -225,7 +228,9 @@ export default function MapStage() {
     () => false,
   );
 
-  const grownId = hovered ?? touchShown;
+  // No popup (lib/roadmap.ts ROADMAP_PIN_POPUP), no hover either: the pins
+  // just sit there.
+  const grownId = ROADMAP_PIN_POPUP ? (hovered ?? touchShown) : null;
   const openStop = ROADMAP_STOPS.find((s) => s.id === openId);
 
   const close = () => {
@@ -254,6 +259,11 @@ export default function MapStage() {
   }, [openId]);
 
   const activate = (id: string, pointer: string) => {
+    if (!ROADMAP_PIN_POPUP) {
+      // No popup for now: a tap on touch just lifts the pin (or drops it).
+      if (pointer !== "mouse") setTouchShown(touchShown === id ? null : id);
+      return;
+    }
     if (pointer !== "mouse" && touchShown !== id) {
       // Touch: the first tap does the hover's job.
       setTouchShown(id);
@@ -274,6 +284,8 @@ export default function MapStage() {
       <svg className={styles.paperSvg} viewBox={`0 0 ${PAPER_W} ${PAPER_H}`} preserveAspectRatio="none" aria-hidden="true">
         <path className={styles.paperFill} d={PAPER_PATH} strokeWidth={LINE_STROKE_WIDTH} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
+      {/* The title, above the paper rather than on it (Amy, 2026-12-02). */}
+      <h1 className={styles.title}>{"Amy's Life Map"}</h1>
       <div className={styles.mapBox}>
         {/* The map drawing: Amy's own image, or the placeholder. */}
         {ROADMAP_MAP ? (
@@ -316,8 +328,6 @@ export default function MapStage() {
           </defs>
           <path className={styles.route} d={ROUTE_PATH} mask={`url(#${maskId})`} vectorEffect="non-scaling-stroke" />
         </svg>
-
-        <h1 className={styles.title}>{"Amy's life map"}</h1>
 
         {ROADMAP_STOPS.map((stop, i) => (
           <Pin

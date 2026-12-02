@@ -169,6 +169,12 @@ export const SCROLL_BACK_GAP_MS = 150;
 export const SCROLL_FLICK_RISE = 1.6;
 export const SCROLL_FLICK_MIN_PX = 8;
 export const SCROLL_BACK_PUSH_PX = 160;
+// Home's "back to top" (the work view's footer and its "back to the jar"
+// hint): the work scrolls smoothly up to its top (the browser's own smooth
+// scroll), then the jar comes back. If the scroll stops short for
+// BACK_TO_TOP_STALL_MS (the visitor scrolled or grabbed it), it stays in
+// the work.
+export const BACK_TO_TOP_STALL_MS = 150;
 export const MODE_TRANSITION_MS =
   Math.max(
     JAR_ANTICIPATE_S + JAR_DROP_OUT_S + HEADING_DROP_S,
@@ -394,13 +400,21 @@ export const ROADMAP_SCRIM_S = 0.2;
 export const ROADMAP_POPUP_FROM_SCALE = 0.96;
 export const ROADMAP_POPUP_IN_S = 0.22;
 export const ROADMAP_POPUP_OUT_S = 0.15;
-// The taped photo swings from its tape when clicked: a push of
-// ROADMAP_SWING_KICK (deg/s) on a loose spring (ROADMAP_SWING_STIFFNESS,
-// ROADMAP_SWING_DAMPING), so it rocks a few times and settles back at its
-// own tilt. Clicking again mid-swing pushes it again from where it is.
-export const ROADMAP_SWING_KICK = 140;
-export const ROADMAP_SWING_STIFFNESS = 90;
-export const ROADMAP_SWING_DAMPING = 4;
+// The taped stamp flips over (like a card) to Amy's blurb on its back:
+// clicking it peels it off its tape and it turns over on a spring
+// (ROADMAP_FLIP_STIFFNESS, ROADMAP_FLIP_DAMPING: a little overshoot) while
+// it grows to the middle of the window. Dragging it sideways turns it with
+// the pointer (ROADMAP_FLIP_DRAG_DEG_PER_PX); let go past halfway and it
+// flips, short of that it springs back. Hovered, it peeks round by
+// ROADMAP_FLIP_PEEK_DEG. The tape fades over ROADMAP_FLIP_TAPE_S. Reduced
+// motion: no turning; it fades out and back in at its new place over
+// ROADMAP_FLIP_FADE_S.
+export const ROADMAP_FLIP_STIFFNESS = 140;
+export const ROADMAP_FLIP_DAMPING = 18;
+export const ROADMAP_FLIP_DRAG_DEG_PER_PX = 0.6;
+export const ROADMAP_FLIP_PEEK_DEG = 14;
+export const ROADMAP_FLIP_TAPE_S = 0.15;
+export const ROADMAP_FLIP_FADE_S = 0.15;
 // CyberSea's demo switches (case-studies/cybersea/ModelSwitch.tsx): the
 // knob slides across over MESH_TOGGLE_MS, strong ease-out. Reduced motion:
 // it jumps.

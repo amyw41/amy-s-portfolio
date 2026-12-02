@@ -14,6 +14,7 @@ import { content } from "@/lib/content";
 import { gaegu, geist } from "@/lib/fonts";
 import { useCaseZoom } from "@/components/ui/CaseZoom";
 import {
+  BACK_TO_TOP_STALL_MS,
   INTRO_DIVIDER_DRAW_S,
   INTRO_SIDEBAR_RISE_PX,
   INTRO_SIDEBAR_STAGGER_S,
@@ -128,6 +129,37 @@ export default function Home() {
   // Scrolling is the switch (no toggle): down for work, up for the jar.
   const frameRef = useRef<HTMLElement>(null);
   useScrollSwitch(frameRef, mode, changeMode);
+
+  // "Back to top" from the work (its footer, and the "back to the jar"
+  // hint): scroll smoothly up to the top of the work (the frame on desktop,
+  // the window on phones), then bring the jar back, as if scrolled up by
+  // hand. Stopped short (the visitor took over), it stays in the work.
+  // Reduced motion: straight back to the jar, as before.
+  const backToTopRaf = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(backToTopRaf.current), []);
+  function backToTop() {
+    const frame = frameRef.current;
+    const at = () => Math.max(frame?.scrollTop ?? 0, window.scrollY);
+    cancelAnimationFrame(backToTopRaf.current);
+    if (!frame || at() <= 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      changeMode("jar");
+      return;
+    }
+    frame.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    let last = at();
+    let still = performance.now();
+    const watch = () => {
+      const now = at();
+      if (now <= 1) return changeMode("jar");
+      if (now !== last) {
+        last = now;
+        still = performance.now();
+      } else if (performance.now() - still > slowMs(BACK_TO_TOP_STALL_MS)) return;
+      backToTopRaf.current = requestAnimationFrame(watch);
+    };
+    backToTopRaf.current = requestAnimationFrame(watch);
+  }
 
   // The work view's scroll, remembered as it changes (the frame scrolls on
   // desktop, the window on phones), and put back once when home opens in
@@ -289,7 +321,7 @@ export default function Home() {
               />
             )
           ) : (
-            <WorkGrid key="work" focusedId={focusedCase} onJumpToJar={() => changeMode("jar")} />
+            <WorkGrid key="work" focusedId={focusedCase} onJumpToJar={backToTop} />
           )}
         </AnimatePresence>
       </section>

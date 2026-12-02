@@ -1,11 +1,12 @@
-// The placeholder map for "Amy's life map", traced from Amy's sketch
-// (2026-11-25): the island and the route winding across it, on a scrap of
-// paper. All from lib/wobbly.ts, so it's in
-// the site's own pen, at the jar's 0.6px. Drawn in a MAP_W × MAP_H box
-// (lib/roadmap.ts MAP_ASPECT). Amy will swap it for her own drawing
-// (ROADMAP_MAP in lib/roadmap.ts); the route and the pins sit on top in % of
-// the box either way. (The earlier illustrated version, with landmark
-// doodles, is in git at 34a5bd8.)
+// The map for "Amy's life map" (2026-12-02, after HEYTEA's hand-drawn
+// maps, then calmed right down at Amy's ask): Canada, drawn properly (the
+// real coastline and the big islands from longitude and latitude,
+// simplified by hand) in the site's own pen at the jar's 0.6px, with only
+// three little Rockies by Calgary. No words, no colour: the red pins are
+// the only colour on the page. Drawn in a MAP_W × MAP_H box (lib/roadmap.ts
+// MAP_ASPECT), well clear of the title; the route and the pins sit on top
+// in % of the box (lib/roadmap.ts places the pins with the same
+// projection, ll() below).
 
 import { buildWobblyCurvePath, LINE_STROKE_WIDTH, type CurveSegment } from "@/lib/wobbly";
 import { ROADMAP_STOPS } from "@/lib/roadmap";
@@ -54,52 +55,103 @@ function through(pts: Pt[]): CurveSegment[] {
 }
 
 
-// ---------- the island ----------
+// ---------- the projection ----------
 
-// Traced from Amy's sketch (2026-11-25), point for point (her Procreate
-// sketch's paper mapped onto this box): a main island with a left lobe
-// (Calgary) and an inlet down its east side, the bay's shore running east
-// and rising to the north-east, a south-east lobe, and a wiggly south coast;
-// plus a separate hooked island at the top right.
-const COAST: Pt[] = [
-  [66, 130], [91, 88], [128, 63], [184, 47], [236, 42], [259, 59], [242, 93],
-  [211, 139], [203, 198], [215, 248], [257, 282], [329, 296], [406, 282],
-  [468, 255], [522, 260], [547, 292], [559, 323], [600, 316], [671, 274],
-  [743, 231], [820, 201], [828, 248], [820, 316], [840, 400], [847, 468],
-  [820, 527], [754, 544], [687, 522], [633, 501], [580, 498], [526, 476],
-  [480, 493], [427, 535], [360, 569], [273, 572], [186, 559], [120, 535],
-  [100, 485], [116, 425], [91, 375], [66, 316], [58, 248], [71, 189],
-];
-const ISLE: Pt[] = [
-  [687, 117], [696, 71], [737, 42], [805, 32], [874, 49], [919, 83], [936, 120],
-  [909, 130], [867, 110], [816, 105], [774, 122], [758, 164], [745, 206],
-  [712, 218], [683, 194], [675, 155],
-];
+/** Longitude/latitude to the box: a simple equirectangular projection,
+ * squashed east-west by about cos(55°) so Canada keeps its shape, the
+ * whole country filling the paper (the title sits above it, off the
+ * paper). */
+export function ll(lon: number, lat: number): Pt {
+  return [((lon + 141) / 89) * 860 + 70, (72 - lat) * 17.5 + 80];
+}
+const geo = (pts: [number, number][]): Pt[] => pts.map(([lon, lat]) => ll(lon, lat));
 
-/** One piece of the drawing: an outline (`ink`, its line weight in px). */
+/** One piece of the drawing: an outline (`ink`, its line weight in px),
+ * optionally filled white to hide what's under it. */
 export type MapShape = { d: string; ink?: number; fill?: string; dash?: string };
 
-// Two points the route bends through (the sketch's little circles, which
-// aren't drawn: Amy, 2026-11-26).
-const RING_A: Pt = [278, 329];
-const RING_C: Pt = [474, 392];
+const INK = LINE_STROKE_WIDTH;
+
+/** A closed shape through `pts`, wobbled a little. */
+const closed = (seed: number, pts: Pt[], amp = 0.4, tension = 1) => buildWobblyCurvePath(seed, blob(pts, tension), amp);
+/** An open line through `pts`, wobbled a little. */
+const open = (seed: number, pts: Pt[], amp = 0.3) => buildWobblyCurvePath(seed, through(pts), amp);
+const ink = (d: string): MapShape => ({ d, ink: INK });
+const solid = (d: string): MapShape => ({ d: d + " Z", ink: INK, fill: "#fff" });
+
+// ---------- the land ----------
+
+// The mainland, clockwise from the Yukon's north coast: the Arctic coast,
+// down round Hudson Bay and James Bay, Ungava, Labrador, the St. Lawrence,
+// the Maritimes, the border along the lakes' north shores and the 49th
+// parallel, then up the Pacific coast and the Alaska panhandle.
+const MAINLAND = geo([
+  [-141, 69.6], [-136, 68.9], [-133, 69.6], [-129, 70], [-124, 69.4], [-117, 68.8], [-110, 68],
+  [-104, 67.6], [-98, 67.8], [-95, 68.2], [-93.5, 66], [-90.7, 63.6], [-92.5, 62.6], [-94, 61.1],
+  [-94.2, 58.8], [-92.4, 57], [-88, 56.3], [-85, 55.2], [-82.3, 55.1], [-82, 53], [-80.5, 51.3],
+  [-79, 51.5], [-78.8, 53.5], [-77, 55.3], [-78, 58.5], [-77.5, 60.5], [-78, 62.4], [-74, 62.2],
+  [-70, 61], [-69.5, 59], [-67.5, 58.5], [-64.6, 60.3], [-62.5, 57.5], [-61, 55.5], [-58, 54],
+  [-56, 52.3], [-57.5, 51.4], [-60, 50.3], [-64.5, 50.1], [-67, 49.3], [-66, 48.9],
+  [-64.3, 48.8], [-64.8, 47.2], [-63.5, 46.1], [-60.2, 46.9], [-60, 45.8], [-63.6, 44.6],
+  [-65.6, 43.7], [-66.3, 44.6], [-67.2, 45.3], [-68, 47.3], [-70, 46.3], [-71.5, 45],
+  [-74.7, 45], [-76.5, 44.2], [-79.4, 43.7], [-79.2, 43.2], [-80.5, 42.6], [-82.5, 42],
+  [-82.4, 43], [-81.7, 44.6], [-81.3, 45.2], [-84.3, 46.5], [-85, 47.9], [-87.5, 48.8], [-89.3, 48.4],
+  [-90, 48.1], [-95.2, 49], [-110, 49], [-123.1, 49], [-124, 49.8], [-125.5, 50.5],
+  [-127.5, 51.5], [-128.5, 53], [-130.3, 54.6], [-130.1, 55.9], [-133.5, 58.5],
+  [-135.5, 59.6], [-137.5, 59.1], [-139, 60.3], [-141, 60.3],
+]);
+
+// Only the big islands, to keep it calm.
+const ISLANDS = [
+  // Vancouver Island.
+  geo([[-123.4, 48.4], [-124.5, 48.6], [-126, 49.4], [-127.5, 50.1], [-128.3, 50.8], [-127, 50.7], [-125, 50], [-123.8, 49.2]]),
+  // Newfoundland.
+  geo([[-59.4, 47.7], [-58.5, 49], [-57.2, 50.6], [-55.6, 51.6], [-55.5, 49.9], [-53.6, 49.3], [-52.7, 47.6], [-53.6, 46.7], [-55.5, 46.9], [-56.2, 47.6]]),
+  // Baffin Island.
+  geo([[-80, 73.4], [-73, 71.5], [-68, 70.2], [-63, 67], [-61.8, 66.6], [-65.5, 64.5], [-64.8, 63.3], [-66.5, 62], [-71, 62.8], [-74, 64.5], [-78, 64.4], [-73.5, 66.5], [-72.5, 67.5], [-77, 68.3], [-81, 69.5], [-86, 70.5], [-89, 72.3], [-85, 73.4]]),
+  // Victoria Island.
+  geo([[-119, 71.5], [-115.5, 73.1], [-107, 73], [-101.5, 72.2], [-102, 69.8], [-106, 69.2], [-112, 70.2], [-117, 70.3]]),
+];
+
+// ---------- the little drawings ----------
+
+/** A mountain: a peak with a softly rounded top, and a zigzag snow line
+ * under it. Filled white so the ones in front hide the ones behind. */
+function mountain(seed: number, cx: number, base: number, w: number, h: number): MapShape[] {
+  const l: Pt = [cx - w / 2, base];
+  const r: Pt = [cx + w / 2, base];
+  const top: Pt = [cx, base - h];
+  const outline: Pt[] = [l, [cx - w * 0.1, base - h * 0.92], top, [cx + w * 0.1, base - h * 0.92], r];
+  const sy = base - h * 0.62;
+  const snow: Pt[] = [
+    [cx - w * 0.19, sy], [cx - w * 0.09, sy - h * 0.06], [cx, sy + h * 0.06], [cx + w * 0.09, sy - h * 0.05], [cx + w * 0.19, sy],
+  ];
+  return [solid(open(seed, outline, 0.15)), ink(open(seed + 1, snow, 0.05))];
+}
+
+// The Rockies, in a staggered row just south-west of Calgary's pin (drawn back to front, so the front ones hide the back ones).
+const MOUNTAINS: MapShape[] = [
+  [-126.2, 60.2, 28, 25], [-124.4, 58.8, 32, 29], [-122.6, 57.3, 28, 25],
+].flatMap(([lon, lat, w, h], i) => mountain(601 + i * 2, ...ll(lon, lat), w, h));
 
 export const MAP_SHAPES: MapShape[] = [
-  { d: buildWobblyCurvePath(501, blob(COAST, 0.9), 0.8), ink: LINE_STROKE_WIDTH },
-  { d: buildWobblyCurvePath(502, blob(ISLE, 0.9), 0.6), ink: LINE_STROKE_WIDTH },
+  ink(closed(501, MAINLAND, 0.3)),
+  ...ISLANDS.map((pts, i) => ink(closed(511 + i, pts, 0.25))),
+  ...MOUNTAINS,
 ];
+
 
 // ---------- the route ----------
 
-// The route winds across the island as in the sketch, through these
-// waypoints (traced from it), stopping at each stop (lib/roadmap.ts) on the
-// way. Each entry is a point, or the id of a stop (its pin's spot).
+// The route swoops down from Calgary to Waterloo and on to the next stop,
+// all inside the coastline (round the bottom of James Bay), through these
+// points, stopping at each stop (lib/roadmap.ts). Each
+// entry is a point, or the id of a stop (its pin's spot).
 const WAYPOINTS: (Pt | string)[] = [
   "calgary",
-  [128, 223], [141, 282], [199, 312], RING_A, [240, 375], [257, 407],
-  [360, 410], [315, 451], [249, 468],
+  ll(-112, 58.4), ll(-102, 55.6),
   "waterloo",
-  [278, 532], [391, 510], [439, 442], RING_C, [588, 371], [675, 387], [696, 434],
+  ll(-86.5, 50.4), ll(-80, 49.7), ll(-74, 51.1),
   "next",
 ];
 

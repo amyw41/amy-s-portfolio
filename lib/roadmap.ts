@@ -3,8 +3,12 @@
 // Amy will swap in her own, and her own drawn map (ROADMAP_MAP below).
 //
 // x / y place each pin on the map, in % of the map's box (0,0 top left), so
-// they stay put however big the map is drawn. When the map is swapped for
-// Amy's drawing, only these need moving.
+// they stay put however big the map is drawn. Placed to spread across the
+// map with every pin, label and the route inside the coastline (Amy,
+// 2026-12-02), not at the exact coordinates: through mapDrawing.ts's ll(),
+// Calgary at -118, 60.4 (up in the west), Waterloo at -93, 53.4 (in the
+// middle, west of Hudson Bay's foot), the next stop at -68.5, 53.6 (Quebec
+// and Labrador, out east).
 
 export type RoadmapPhoto = { src: string; alt: string };
 
@@ -18,13 +22,18 @@ export type RoadmapStop = {
   y: number;
   /** Which side of the pin its label sits (default right), so it stays
    * clear of the route. */
-  label?: "left" | "right" | "below";
+  label?: "left" | "right" | "below" | "above";
   /** The hover marker: one photo and a short caption. No photo shows an
    * empty sketched frame (a stop still to come). */
   marker: { photo?: RoadmapPhoto; caption: string };
   /** The panel that slides up on click: paragraphs, then photos. */
   panel: { paragraphs: string[]; photos: RoadmapPhoto[] };
 };
+
+/** Whether clicking a pin opens its popup. Off for now (Amy, 2026-12-02:
+ * "remove the click in"): a pin only lifts on hover. The popup and the
+ * panel copy below stay, for turning it back on. */
+export const ROADMAP_PIN_POPUP = false;
 
 /** Amy's own drawing goes here (a path under /public), drawn into the
  * map's box (MAP_ASPECT wide to 1 tall). null draws the placeholder map. */
@@ -37,8 +46,8 @@ export const ROADMAP_STOPS: RoadmapStop[] = [
     id: "calgary",
     place: "Calgary, AB",
     when: "where I grew up",
-    x: 13.3,
-    y: 26.9,
+    x: 29.2,
+    y: 44.2,
     marker: {
       photo: { src: "/images/etc/dance1.webp", alt: "Amy dancing" },
       caption: "grew up dancing, drawing and debating",
@@ -59,8 +68,8 @@ export const ROADMAP_STOPS: RoadmapStop[] = [
     id: "waterloo",
     place: "Waterloo, ON",
     when: "now",
-    x: 23,
-    y: 78.3,
+    x: 53.4,
+    y: 63.4,
     label: "left",
     marker: {
       photo: { src: "/images/etc/drawing2.webp", alt: "A drawing" },
@@ -81,8 +90,9 @@ export const ROADMAP_STOPS: RoadmapStop[] = [
     id: "next",
     place: "Next stop?",
     when: "to be continued",
-    x: 70.8,
-    y: 75,
+    x: 77.1,
+    y: 62.8,
+    label: "above",
     marker: { caption: "placeholder: somewhere new" },
     panel: {
       paragraphs: ["Placeholder: a stop still to come. Amy fills this one in later."],
