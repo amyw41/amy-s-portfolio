@@ -14,6 +14,9 @@ import {
   JAR_ANTICIPATE_S,
   JAR_ANTICIPATE_SCALE_Y,
   JAR_DROP_IN_S,
+  JAR_POP_IN_PX,
+  JAR_POP_IN_S,
+  JAR_POP_IN_SCALE,
   JAR_LOAD_CLINKS,
   JAR_DROP_OUT_S,
   JAR_ITEMS_DELAY_MS,
@@ -64,7 +67,8 @@ interface JarViewProps {
   onLoadInStart?: () => void;
   /** Phones: the items fall in from above, past the star and the intro
    * (marked data-jar-cover-text), some in front of the words and some behind
-   * (COVER_TEXT_Z). No landing squash: it would carry the words with it. */
+   * (COVER_TEXT_Z). The jar itself doesn't drop in: it fades up where it
+   * sits (JAR_POP_IN_*). No landing squash: it would carry the words with it. */
   coverText?: boolean;
 }
 
@@ -207,11 +211,23 @@ export default function JarView({
           // Ready: stop the warm-up run and drop the jar in from above.
           setStart(false);
           setWarming(false);
+          if (coverText) scope.current.style.opacity = "0";
           scope.current.style.visibility = "";
         }
         onLoadInStart?.();
-        const dropS = slowS(JAR_DROP_IN_S);
-        await run(scope.current, { y: [`-${OFF_STAGE}`, "0%"], opacity: [1, 1] }, { duration: dropS, ease: jarEase(EASE_IN, dropS) });
+        if (coverText) {
+          // Phones: no drop. The jar fades up where it sits, then the items
+          // fall in.
+          const popS = slowS(JAR_POP_IN_S);
+          await run(
+            scope.current,
+            { opacity: [0, 1], y: [JAR_POP_IN_PX, 0], scale: [JAR_POP_IN_SCALE, 1] },
+            { duration: popS, ease: EASE_OUT },
+          );
+        } else {
+          const dropS = slowS(JAR_DROP_IN_S);
+          await run(scope.current, { y: [`-${OFF_STAGE}`, "0%"], opacity: [1, 1] }, { duration: dropS, ease: jarEase(EASE_IN, dropS) });
+        }
         if (seq !== sequenceRef.current) return;
         setLanded(true);
         // The items start the moment the jar stops (useJarPhysics measures
@@ -368,8 +384,10 @@ export default function JarView({
           ? reduced
             ? { opacity: 0 }
             : warmFirst
-              ? { visibility: "hidden" }
-              : { transform: `translateY(-${OFF_STAGE})` }
+              ? { visibility: "hidden", ...(coverText ? { transformOrigin: "50% 100%" } : null) }
+              : coverText
+                ? { opacity: 0, transformOrigin: "50% 100%" }
+                : { transform: `translateY(-${OFF_STAGE})` }
           : undefined
       }
     >

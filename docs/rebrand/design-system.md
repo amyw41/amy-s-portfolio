@@ -151,7 +151,7 @@ How sounds play (lib/sound.ts): decoded offline once per visit (never stalls the
 
 The home page's load-in (Home/index.tsx). It's the same on every visit, the first included:
 
-- **The jar:** drops in from above the stage and lands with a squash while the items fall in, exactly like coming back up from the work (the arrival under Motion: drop in 420ms ease-in, land squash 360ms; the items start the moment the jar stops).
+- **The jar:** drops in from above the stage and lands with a squash while the items fall in, exactly like coming back up from the work (the arrival under Motion: drop in 420ms ease-in, land squash 360ms; the items start the moment the jar stops). On phones (below 1072px; Amy, 2026-12-02: the jar dropping as well as the items read odd) the jar doesn't drop: it fades in where it sits, rising 12px and growing from 94% from its base over 500ms ease-out (`JAR_POP_IN_*`), no squash, then the items fall into it.
 - **No pause:** before anything shows, the fall is worked out out of sight (the first time it takes most of a second: decoding the items and computing the fall), so the drop, the items and the landing squash then run in one go, and the sidebar and divider start with the drop.
 - **The sidebar:** at the same time, it loads top to bottom (350ms each, 70ms apart, rising 8px), and the divider draws on from top to bottom over 600ms (ease-in-out). "scroll down!" draws once the pile settles, as usual.
 - **No load-in:** with reduced motion, on a visit straight to the work (`/#projects`) or on a trip back from a case study.

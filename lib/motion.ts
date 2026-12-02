@@ -97,6 +97,13 @@ export const JAR_LAND_S = 0.36;
 // exit (gone at once — no anticipation, no clink, no items); a jar called
 // back mid-exit rises back into place over JAR_RETURN_S.
 export const JAR_RETURN_S = 0.25;
+// Phones (Amy, 2026-12-02: the jar dropping in as well as the items read
+// odd): the jar doesn't drop. It fades in where it sits, rising
+// JAR_POP_IN_PX and growing from JAR_POP_IN_SCALE from its base over
+// JAR_POP_IN_S (ease-out), then the items fall into it.
+export const JAR_POP_IN_S = 0.5;
+export const JAR_POP_IN_SCALE = 0.94;
+export const JAR_POP_IN_PX = 12;
 // The load-in's sidebar (Home/index.tsx, Home.module.css .introReveal):
 // its parts come in top to bottom, INTRO_SIDEBAR_STAGGER_S apart, rising
 // INTRO_SIDEBAR_RISE_PX.
