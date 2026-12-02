@@ -317,26 +317,6 @@ function CaseStudyRow({
   );
 }
 
-/** A line under Experience: the role, then the company name as a link to
- * its site (new tab), with the foil hover (components/ui/Foil) on it. */
-function ExperienceRow({ role, company, href, seed }: { role: string; company: string; href: string; seed: number }) {
-  const foil = useFoil(seed);
-  return (
-    <>
-      {role} @{" "}
-      <a
-        className={`${styles.companyLink} ${foilHostText}`}
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        {...foil.handlers}
-      >
-        <FoilText foil={foil}>{company}</FoilText>
-      </a>
-    </>
-  );
-}
-
 /** A page under Extra (About Me, Play), with the foil hover on its name
  * (components/ui/Foil) instead of a grey fade. */
 function ExtraLink({ href, label, seed }: { href: string; label: string; seed: number }) {
@@ -411,16 +391,9 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
       </ul>
 
       <nav className={styles.menu} aria-label="Main">
-        {/* All three start open (Extra since 2026-12-02, so About Me and
-         * Play show straight away). */}
-        <DropdownGroup
-          title={copy.experience.heading}
-          seed={20}
-          items={copy.experience.items.map((item, i) => (
-            <ExperienceRow key={item.company} {...item} seed={50 + i} />
-          ))}
-          defaultOpen
-        />
+        {/* Both start open (More since 2026-12-02, so About Me and Play show
+         * straight away). Experience was a third dropdown until 2026-12-02;
+         * the caption below replaced it. */}
         <DropdownGroup
           title={copy.nav.works}
           seed={21}
@@ -445,6 +418,8 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
           defaultOpen
         />
       </nav>
+
+      <p className={styles.caption}>{copy.caption}</p>
     </aside>
   );
 });

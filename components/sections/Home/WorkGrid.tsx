@@ -174,8 +174,12 @@ export function preloadWorkCovers(): Promise<unknown> {
 export default function WorkGrid({
   focusedId = null,
   onJumpToJar,
+  stacked = false,
 }: {
   focusedId?: string | null;
+  /** Phones: part of the page under the sidebar, not a view that swaps in
+   * for the jar. In the page's flow, and nothing animates in. */
+  stacked?: boolean;
   /** "jump to jar" (bottom of the right column) was clicked. */
   onJumpToJar?: () => void;
 }) {
@@ -270,8 +274,8 @@ export default function WorkGrid({
         className={styles.tileItem}
 
         variants={variants.tile}
-        initial="hidden"
-        animate={coversReady ? "shown" : "hidden"}
+        initial={stacked ? false : "hidden"}
+        animate={stacked || coversReady ? "shown" : "hidden"}
       >
         <Link
           href={tile.href}
@@ -354,7 +358,7 @@ export default function WorkGrid({
     // (Home.module.css).
     <motion.div
       ref={viewRef}
-      className={styles.work}
+      className={`${styles.work} ${stacked ? styles.stacked : ""}`}
       variants={variants.view}
       initial="shown"
       animate="shown"
@@ -366,7 +370,7 @@ export default function WorkGrid({
          * (brief Part 2.4: the camera panning down into the jar). */}
         <motion.h2
           className={styles.heading}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: -HEADING_DROP_PX }}
+          initial={stacked ? false : reduced ? { opacity: 0 } : { opacity: 0, y: -HEADING_DROP_PX }}
           animate={{ opacity: 1, y: 0 }}
           transition={reduced ? { duration: 0.2 } : slowTransition({ duration: HEADING_DROP_S, ease: EASE_OVERSHOOT })}
         >

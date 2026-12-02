@@ -258,6 +258,13 @@
     padding: 24px 16px 0;
   }
 
+  /* Phones (WorkGrid's stacked): part of the page, under the sidebar; the
+   * page scrolls, not the work. */
+  .stacked {
+    position: static;
+    overflow: visible;
+  }
+
   .heading {
     font-size: 22px;
   }

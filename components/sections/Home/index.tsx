@@ -9,6 +9,7 @@ import ScrollCue from "./ScrollCue";
 import { useScrollSwitch } from "./useScrollSwitch";
 import BuzzPath from "@/components/ui/BuzzPath";
 import JarView from "./JarView";
+import { isPhoneNow, useIsPhone } from "./useIsPhone";
 import { createJarSound, type JarSound } from "@/components/sections/Hero/jar-sound";
 import { content } from "@/lib/content";
 import { gaegu, geist } from "@/lib/fonts";
@@ -62,9 +63,12 @@ export default function Home() {
   // mode, and in the work view the same scroll (2026-11-26). The first visit
   // starts on the jar (lastMode's default).
   const [mode, setMode] = useState<HomeMode>(() => zoom?.lastMode ?? "jar");
+  // Phones (Amy, 2026-12-02): no switch at all. The jar on top, then the
+  // sidebar, then the work in one column, all one plain scrolling page.
+  const phone = useIsPhone();
   useEffect(() => {
     zoom?.setLastMode(mode);
-    if (mode === "jar") zoom?.setLastScroll(0);
+    if (mode === "jar" && !isPhoneNow()) zoom?.setLastScroll(0);
   }, [zoom, mode]);
   // The zoom into a case study (and back): "out" — the sidebar narrowed to
   // the case study's rail, everything else faded and dropped out (leaving,
@@ -174,9 +178,11 @@ export default function Home() {
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    let restoring = modeRef.current === "work" && (zoomRef.current?.lastScroll ?? 0) > 0;
+    // Phones keep their place anywhere on the page (it's all one scroll).
+    const keeps = () => modeRef.current === "work" || isPhoneNow();
+    let restoring = keeps() && (zoomRef.current?.lastScroll ?? 0) > 0;
     const save = () => {
-      if (restoring || modeRef.current !== "work") return;
+      if (restoring || !keeps()) return;
       zoomRef.current?.setLastScroll(Math.max(frame.scrollTop, window.scrollY));
     };
     frame.addEventListener("scroll", save, { passive: true });
@@ -213,7 +219,10 @@ export default function Home() {
   // background tab.
   useEffect(() => {
     if (window.location.hash !== "#projects") return;
-    const timer = window.setTimeout(() => setMode("work"));
+    // On a phone the work is already on the page: go down to it.
+    const timer = window.setTimeout(() =>
+      isPhoneNow() ? document.querySelector("[data-work-view]")?.scrollIntoView() : setMode("work"),
+    );
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -296,6 +305,21 @@ export default function Home() {
       </div>
 
       <section className={styles.stage}>
+        {phone ? (
+          // Phones: the jar alone up here; the work is further down the page.
+          jarReady && (
+            <JarView
+              key="jar"
+              entering={intro === "play"}
+              loadIn={intro === "play"}
+              onLoadInStart={startReveal}
+              isolatedId={focusedCase}
+              onImpact={handleImpact}
+              onImpactsEnd={handleImpactsEnd}
+            />
+          )
+        ) : (
+        <>
         {/* Scrolling switches between the jar and the work; on mobile, where
          * it doesn't, these tap cues do. */}
         <ScrollCue mode={mode} onActivate={changeMode} />
@@ -324,7 +348,16 @@ export default function Home() {
             <WorkGrid key="work" focusedId={focusedCase} onJumpToJar={backToTop} />
           )}
         </AnimatePresence>
+        </>
+        )}
       </section>
+
+      {/* Phones: the work, in one column, under the sidebar. */}
+      {phone && (
+        <section className={styles.phoneWork}>
+          <WorkGrid stacked focusedId={focusedCase} />
+        </section>
+      )}
     </main>
   );
 }

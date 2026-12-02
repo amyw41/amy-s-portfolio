@@ -163,24 +163,26 @@
     overflow: visible;
   }
 
-  /* Horizontal under the stacked header: a plain rule for now. */
+  /* No divider on phones (Amy, 2026-12-02). */
   .divider {
-    height: 1px;
-    margin: 0 16px;
-    background: #000;
-  }
-
-  .dividerLine {
     display: none;
   }
 
-  /* Clipped here (not on desktop, where the stage already starts at the
-   * top of the screen): the jar dropping in from above, or out below,
-   * mustn't pass over the stacked header. */
+  /* The jar first, at the top of the page (Amy, 2026-12-02), then the
+   * sidebar, then the work. Clipped so the jar dropping in from above
+   * stays in its own box. */
   .stage {
-    height: max(75svh, 460px);
+    order: -1;
+    /* Just the jar's height (it's 70% of the width wide) plus 24px above
+     * and below, so the first screen isn't mostly empty. */
+    height: calc(70vw * 2257 / 1600 + 48px);
     overflow: clip;
   }
+}
+
+/* Phones: the work under the sidebar, in the page's own scroll. */
+.phoneWork {
+  container-type: inline-size;
 }
 
 /* ---------- the zoom into a case study (components/ui/CaseZoom) ---------- */

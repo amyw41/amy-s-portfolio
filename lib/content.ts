@@ -40,6 +40,11 @@ export const content = {
         linkedin: "LinkedIn",
         email: "Email",
       },
+      // The caption at the bottom of the sidebar (Amy, 2026-12-02; replaced
+      // the Experience dropdown).
+      caption:
+        // Non-breaking spaces keep each name on one line.
+        "Most recently designing at Magic Hour AI (YC W24), UW Flow, and UW Blueprint! & seeking F26 opportunities",
       experience: {
         heading: "Experience",
         // Each company name links to its site (opens in a new tab). The

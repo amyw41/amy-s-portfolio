@@ -228,6 +228,13 @@ button.backToTopHint:focus-visible {
     align-items: center;
   }
 
+  /* Phones (Amy, 2026-12-02): just the carousel and the credit, no links
+   * and no "back to top". */
+  .links,
+  .backToTop:not(.dock) {
+    display: none;
+  }
+
   /* A case study's floating "back to top" docks here: a row at the very
    * bottom, the doodle's height, so it never sits on the credit. */
   .dock {
