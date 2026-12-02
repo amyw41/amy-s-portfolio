@@ -126,7 +126,10 @@ export function useFoil(seed: number) {
     style: layerStyle,
     active,
     handlers: {
+      // Mouse only: a finger has no hover, and on a tap the foil would rise
+      // and sink in one flash (design-system.md, phones).
       onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerType !== "mouse") return;
         track(e, true);
         window.clearTimeout(sinkTimer.current);
         height.current = e.currentTarget.offsetHeight;
@@ -137,10 +140,12 @@ export function useFoil(seed: number) {
         }
       },
       onPointerMove: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerType !== "mouse") return;
         track(e, true);
         if (active) apply(true);
       },
       onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerType !== "mouse") return;
         track(e, false);
         apply(false);
         // Gone once it has sunk out of sight.

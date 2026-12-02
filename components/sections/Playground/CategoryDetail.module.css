@@ -115,10 +115,18 @@
   }
 }
 
-.backButton:hover {
+.backButton:active {
   /* Was rgba(0,0,0,0.85) — bumped to solid black per request ("smaller
    * gray buttons... become black" on hover). */
   color: #000;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .backButton:hover {
+    /* Was rgba(0,0,0,0.85) — bumped to solid black per request ("smaller
+     * gray buttons... become black" on hover). */
+    color: #000;
+  }
 }
 
 /* ---------- stage: hosts the plate hub + arc, scaled to fit ---------- */
@@ -218,9 +226,16 @@
   }
 }
 
-.navArrow:hover {
+.navArrow:active {
   color: #000;
   border-color: #000;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navArrow:hover {
+    color: #000;
+    border-color: #000;
+  }
 }
 
 /* Edge-faded mask on the item track itself (not an opaque overlay) —

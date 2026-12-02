@@ -73,9 +73,15 @@ button.backToTopHint {
   color: rgba(255, 255, 255, 0.95);
 }
 
-button.backToTopHint:hover,
+button.backToTopHint:active,
 button.backToTopHint:focus-visible {
   color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.backToTopHint:hover {
+    color: #fff;
+  }
 }
 
 /* The carousel, in the middle of the whole panel: an arrow, the item and
@@ -160,9 +166,15 @@ button.backToTopHint:focus-visible {
   color: rgba(255, 255, 255, 0.95);
 }
 
-.arrowButton:hover,
+.arrowButton:active,
 .arrowButton:focus-visible {
   color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arrowButton:hover {
+    color: #fff;
+  }
 }
 
 .arrowButton:focus-visible {

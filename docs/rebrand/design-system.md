@@ -43,6 +43,19 @@ Horizontal spacing scales with the window's width (vw), vertical spacing with it
 | Sidebar padding, top/bottom | `clamp(24px, 6.9dvh, 80px)` (48px @696; the divider starts 32px above the name there) |
 | Mobile breakpoint | below 768px the sidebar stacks above the stage |
 
+## Phones feel native (site-wide, 2026-12-02)
+
+After Emil Kowalski's mobile-native rules. Nothing here changes how a page looks; it changes how it answers a finger.
+
+- **Hover is for a mouse only.** Every hover look on the site sits behind `@media (hover: hover) and (pointer: fine)`, and the JS hovers (the foil, the headings' hover circle, the Works row's lift in the jar, the work cards' wash, the map's pins) only start for `pointerType === "mouse"`. So nothing stays "hovered" after a tap, and nothing flashes on and off under a finger.
+- **A press shows the hover look.** Where a hover changes a colour or turns an arrow (greying links and back arrows, the tap cues, the carousel arrows and back to top, the Works ↗), the same look shows while the finger is down (`:active`), so a tap answers the moment it lands. The animated shimmers, the foil and the work cards' wash stay mouse-only. (iOS only shows `:active` when something listens for touchstart: UiSound adds an empty, passive one.)
+- **No tap flash:** `-webkit-tap-highlight-color: transparent` on the page.
+- **Taps fire straight away:** `touch-action: manipulation` on links, buttons, summaries and labels (no wait for a double tap). Zoom stays allowed.
+- **Long press:** buttons and the work cards don't select their label or pop the link preview (`user-select: none`, `-webkit-touch-callout: none`). Writing stays selectable.
+- **Edge to edge:** `viewport-fit=cover`; the floating back to top and the map's popup keep clear of the notch and home indicator with `env(safe-area-inset-*)`, and the page's sides pad out by the notch when a phone is sideways (0 otherwise).
+- **Browser bar:** theme colour `#ffffff`, colour scheme light (the site has one scheme).
+- **Inner scrollers:** the map's popup and the postcard's blurb don't scroll the page behind them when they reach their end (`overscroll-behavior: contain`). The page itself keeps pull-to-refresh.
+
 ## Sidebar spacing (top to bottom)
 
 Everything flows from the top with fixed gaps; opening a group pushes what's below it down.

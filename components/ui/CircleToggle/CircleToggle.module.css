@@ -43,8 +43,10 @@
 
 /* OFF + hover: a light fill hint — clearly still "off" (25%, not 50%), so
  * hovering never makes an off circle read as on. */
-.toggle:hover .circle:not(.active) {
-  background-color: color-mix(in srgb, var(--toggle-color) 25%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover .circle:not(.active) {
+    background-color: color-mix(in srgb, var(--toggle-color) 25%, transparent);
+  }
 }
 
 /* ON + hover: stays mostly solid (80%, not 50%) — previously this and the
@@ -52,8 +54,10 @@
  * made on/off indistinguishable from each other, which is what made two
  * quick clicks (double-click) hard to read: the state you were in mid-hover
  * never visibly changed. Now on-hover stays clearly fuller than off-hover. */
-.toggle:hover .circle.active {
-  background-color: color-mix(in srgb, var(--toggle-color) 80%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover .circle.active {
+    background-color: color-mix(in srgb, var(--toggle-color) 80%, transparent);
+  }
 }
 
 /* Press feedback: a quick scale-down while the mouse button is actually

@@ -154,8 +154,14 @@
   }
 }
 
-.plateLink:hover :global(.plateCircleRoot) {
+.plateLink:active :global(.plateCircleRoot) {
   opacity: 0.615;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plateLink:hover :global(.plateCircleRoot) {
+    opacity: 0.615;
+  }
 }
 
 /* Photo slot: PhotoTile.tsx's own root element in plate mode — deliberately

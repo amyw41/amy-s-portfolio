@@ -82,13 +82,15 @@
 
 /* Gradient shimmer on hover — same pink → rose arc as the sidebar headings,
  * subtle since the taskbar is a more utilitarian element than the sidebar. */
-.navLink:hover {
-  color: transparent;
-  background: linear-gradient(90deg, #ff4d6d, #c44dff, #ff6b9d, #ff4d6d);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: shimmer-text 2s linear infinite;
+@media (hover: hover) and (pointer: fine) {
+  .navLink:hover {
+    color: transparent;
+    background: linear-gradient(90deg, #ff4d6d, #c44dff, #ff6b9d, #ff4d6d);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: shimmer-text 2s linear infinite;
+  }
 }
 
 /* Same hand-sketched hover oval as the hero's nav buttons (see
@@ -132,9 +134,14 @@
  * wayfinding element than the hero, so the oval reads as a lighter-touch
  * hint here rather than the hero's full-strength expression. Active link
  * keeps the circle visible continuously. */
-.navLink:hover .scribble,
 .scribbleActive {
   opacity: 0.55;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navLink:hover .scribble {
+    opacity: 0.55;
+  }
 }
 
 .navLinkActive {

@@ -57,8 +57,14 @@
   color: #000;
 }
 
-.back:hover {
+.back:active {
   color: rgba(0, 0, 0, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: rgba(0, 0, 0, 0.55);
+  }
 }
 
 .back:focus-visible {
@@ -242,6 +248,8 @@
   user-select: text;
   -webkit-user-select: text;
   scrollbar-width: none;
+  /* The blurb's end doesn't scroll the page. */
+  overscroll-behavior: contain;
 }
 
 .backText p {
@@ -537,7 +545,9 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  padding: 16px;
+  /* 16px, and clear of the notch and home indicator on phones. */
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   font-family: var(--font-geist), system-ui, sans-serif;
   letter-spacing: -0.6px;
   color: #000;
@@ -555,6 +565,8 @@
   max-height: calc(100dvh - 32px);
   padding: 32px;
   overflow-y: auto;
+  /* Scrolling to the end of the popup doesn't scroll the page behind it. */
+  overscroll-behavior: contain;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
@@ -578,8 +590,14 @@
   transition: color 150ms ease-out;
 }
 
-.popupClose:hover {
+.popupClose:active {
   color: rgba(0, 0, 0, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .popupClose:hover {
+    color: rgba(0, 0, 0, 0.55);
+  }
 }
 
 .popupTitle {

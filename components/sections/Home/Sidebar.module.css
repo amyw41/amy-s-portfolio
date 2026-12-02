@@ -149,9 +149,15 @@
   text-decoration: none;
 }
 
-.itemLink:hover,
+.itemLink:active,
 .itemLink:focus-visible {
   color: rgba(0, 0, 0, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .itemLink:hover {
+    color: rgba(0, 0, 0, 0.55);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -173,11 +179,18 @@
 }
 
 /* A Works row's hover is just its arrow turning: the text doesn't grey. */
-.caseLink:hover,
+.caseLink:active,
+.foilLink:active,
 .caseLink:focus-visible,
-.foilLink:hover,
 .foilLink:focus-visible {
   color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .caseLink:hover,
+  .foilLink:hover {
+    color: inherit;
+  }
 }
 
 /* A company name under Experience: a plain black link to the company's
@@ -192,9 +205,15 @@
   outline-offset: 2px;
 }
 
-.itemLink:hover .itemArrow,
+.itemLink:active .itemArrow,
 .itemLink:focus-visible .itemArrow {
   transform: rotate(var(--arrow-turn));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .itemLink:hover .itemArrow {
+    transform: rotate(var(--arrow-turn));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

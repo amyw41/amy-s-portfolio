@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useId, useMemo, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
+import { memo, useId, useMemo, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { ChevronDown } from "lucide-react";
@@ -95,7 +95,8 @@ function useHoverOval() {
   return {
     drawn: hovered || focused,
     props: {
-      onPointerEnter: () => setHovered(true),
+      // Mouse only: on a tap the oval would draw and un-draw in one flash.
+      onPointerEnter: (e: PointerEvent<HTMLElement>) => e.pointerType === "mouse" && setHovered(true),
       onPointerLeave: () => setHovered(false),
       onFocus: (e: FocusEvent<HTMLElement>) => setFocused(e.currentTarget.matches(":focus-visible")),
       onBlur: () => setFocused(false),
@@ -292,7 +293,8 @@ function CaseStudyRow({
         if (from && zoom.start({ href, slug: project.slug, from, src: project.cover })) e.preventDefault();
       }}
       onPointerEnter={(e) => {
-        onFocusChange(true);
+        // A finger has no hover: no lift in the jar on a tap.
+        if (e.pointerType === "mouse") onFocusChange(true);
         foil.handlers.onPointerEnter(e);
         // Fetch the case study now, so the zoom lands on it without a wait.
         zoom?.prefetch(href);

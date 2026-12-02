@@ -2,8 +2,10 @@
  * bottom right corner, at the page's padding. */
 .place {
   position: fixed;
-  right: var(--pad-x, 24px);
-  bottom: 20px;
+  /* Clear of the home indicator and (sideways) the notch: env() is 0
+   * everywhere else. */
+  right: calc(var(--pad-x, 24px) + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   /* White, inverted against whatever is behind it: black on the white
    * page, white over the cover and the footer. */
@@ -23,8 +25,8 @@ button.hint:focus-visible {
 
 @media (max-width: 767px) {
   .place {
-    right: 16px;
-    bottom: 16px;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   /* The arrow narrower; the label lined up on the right edge so it stays on

@@ -32,6 +32,43 @@ body {
   overflow-x: clip;
 }
 
+/* ---------- phones feel native ---------- */
+
+/* No grey/blue flash over whatever was tapped (every control has its own
+ * press look instead), and no font inflation when a phone turns sideways. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* viewport-fit=cover (app/layout.tsx) lets the page under the notch; in
+ * landscape that would put the content under it too, so pad the sides back
+ * out. 0 in portrait, and on every computer. */
+body {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+
+/* Taps fire straight away: these never double-tap-zoom, so the browser
+ * needn't wait to see whether a second tap is coming. */
+a,
+button,
+[role="button"],
+summary,
+label {
+  touch-action: manipulation;
+}
+
+/* A long press on a control doesn't select its label or pop the
+ * copy / share callout; text that's content stays selectable. */
+button,
+[role="button"],
+summary {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 body {
   font-family: var(--font-roboto), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-weight: 300;

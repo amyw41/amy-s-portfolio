@@ -122,8 +122,14 @@
   transition: color 150ms ease;
 }
 
-.link:hover {
+.link:active {
   color: rgba(0, 0, 0, 0.45);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: rgba(0, 0, 0, 0.45);
+  }
 }
 
 /* ---------- experience ---------- */
@@ -202,9 +208,15 @@
   }
 }
 
-.companyLink:hover,
+.companyLink:active,
 .companyLink:focus-visible {
   opacity: 0.615;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .companyLink:hover {
+    opacity: 0.615;
+  }
 }
 
 .rowMain {
@@ -490,14 +502,21 @@
   }
 }
 
-.navArrow:hover {
+.navArrow:active {
   color: #000;
   border-color: #000;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .navArrow:hover {
+    color: #000;
+    border-color: #000;
+  }
+}
+
 /* Iridescent shimmer on the arrow icon: same filter animation as the social
  * icons in the sidebar, re-coloring the arrow stroke pink-rose on hover. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .navArrow:hover {
     color: transparent;
     border-color: rgba(232, 54, 93, 0.5);

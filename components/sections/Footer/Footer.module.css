@@ -81,7 +81,6 @@
   transition: color 0.15s ease;
 }
 
-.link:hover,
 .link:focus-visible {
   color: transparent;
   background: linear-gradient(90deg, #ffb3c6, #ff4d6d, #f9a8d4, #ffb3c6);
@@ -89,6 +88,17 @@
   -webkit-background-clip: text;
   background-clip: text;
   animation: shimmer-text 2s linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: transparent;
+    background: linear-gradient(90deg, #ffb3c6, #ff4d6d, #f9a8d4, #ffb3c6);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: shimmer-text 2s linear infinite;
+  }
 }
 
 /* The global a:focus-visible ring (globals.css) is ink-coloured — invisible

@@ -58,7 +58,13 @@ export default function UiSound() {
 
     document.addEventListener("pointerdown", onDown, { capture: true });
     document.addEventListener("keydown", onKey, { capture: true });
+    // iOS Safari only shows :active (the press look every control has on a
+    // phone) once something listens for touchstart; this empty, passive one
+    // is that something, and never slows the scroll.
+    const onTouch = () => {};
+    document.addEventListener("touchstart", onTouch, { passive: true });
     return () => {
+      document.removeEventListener("touchstart", onTouch);
       live = false;
       document.removeEventListener("pointerdown", onDown, { capture: true });
       document.removeEventListener("keydown", onKey, { capture: true });

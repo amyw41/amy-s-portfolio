@@ -25,9 +25,15 @@
   visibility: visible;
 }
 
-.cue:hover,
+.cue:active,
 .cue:focus-visible {
   color: #000;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cue:hover {
+    color: #000;
+  }
 }
 
 .cue:focus-visible {

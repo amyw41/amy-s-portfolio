@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Roboto } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { content } from "@/lib/content";
@@ -49,6 +49,20 @@ export const metadata: Metadata = {
     description: content.en.hero.tagline,
     images: ["/og.png"],
   },
+};
+
+// Phones (design-system.md, "Phones feel native"): the page paints edge to
+// edge under the notch and home indicator (viewport-fit=cover; anything
+// fixed pads itself back with env(safe-area-inset-*)), and the browser's
+// status bar / toolbar takes the page's white. The site has one colour
+// scheme, so one theme colour, and colorScheme "light" keeps Android's
+// forced dark mode from inverting it. Zoom stays allowed.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({

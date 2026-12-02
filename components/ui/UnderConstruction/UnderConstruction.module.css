@@ -49,8 +49,14 @@
   color: #000;
 }
 
-.back:hover {
+.back:active {
   color: rgba(0, 0, 0, 0.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: rgba(0, 0, 0, 0.55);
+  }
 }
 
 .back:focus-visible {

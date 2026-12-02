@@ -191,8 +191,14 @@
  * block's own comment above. Was 0.385 (matching the old opacity:0.615
  * card fade) — dialed down per request, reads as a light touch now
  * instead of a strong whiten. */
-.card:hover .dimOverlay {
+.card:active .dimOverlay {
   --hover-white: 0.18;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .dimOverlay {
+    --hover-white: 0.18;
+  }
 }
 
 /* ---------- responsive ---------- */

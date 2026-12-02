@@ -150,6 +150,11 @@
   gap: 10px;
   color: inherit;
   text-decoration: none;
+  /* A card is a control: a long press on a phone doesn't select its caption
+   * or pop the link preview over it. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Isolated by a hover in the sidebar's Works list: lifts a little. */
