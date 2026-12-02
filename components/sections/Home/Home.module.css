@@ -181,6 +181,27 @@
   }
 }
 
+/* Phones (JarView's coverText): once the jar is in place the items fall in
+ * from above, past the star and the intro, so the stage stops clipping
+ * them; the copy of the words they pass in front of and behind sits in
+ * this layer. The jar's box isn't a layer of its own there (no
+ * will-change), so the items and the words share one. */
+@media (max-width: 1071px) {
+  .stage:has(> [data-cover-landed]) {
+    overflow: visible;
+  }
+}
+
+.coverTextLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.jarWrapperFlat {
+  will-change: auto;
+}
+
 /* Phones: the work under the sidebar, in the page's own scroll. */
 .phoneWork {
   container-type: inline-size;

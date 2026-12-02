@@ -382,8 +382,10 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
       {/* The top: the star logo, the intro (the name and description as one
           paragraph — no separate title), then the social icons, a group gap
           apart (Sidebar.module.css). */}
-      <StarLogo size={36} />
-      <h1 className={styles.intro}>{introLines(`${copy.name} ${copy.intro}`)}</h1>
+      {/* data-jar-cover-text: on phones the falling items pass these, some
+       * in front and some behind (JarView's coverText). */}
+      <StarLogo size={36} jarCoverText />
+      <h1 className={styles.intro} data-jar-cover-text>{introLines(`${copy.name} ${copy.intro}`)}</h1>
       <ul className={styles.socialRow} aria-label={copy.social.label}>
         {SOCIAL_LINKS.map((link, i) => (
           <SocialIcon key={link.href} {...link} seed={30 + i} />
