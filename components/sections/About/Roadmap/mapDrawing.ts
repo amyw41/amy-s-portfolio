@@ -59,10 +59,9 @@ function through(pts: Pt[]): CurveSegment[] {
 
 /** Longitude/latitude to the box: a simple equirectangular projection,
  * squashed east-west by about cos(55°) so Canada keeps its shape, the
- * whole country filling the paper (the title sits above it, off the
- * paper). */
+ * whole country filling the paper, just under the title. */
 export function ll(lon: number, lat: number): Pt {
-  return [((lon + 141) / 89) * 860 + 70, (72 - lat) * 17.5 + 80];
+  return [((lon + 141) / 89) * 860 + 70, (72 - lat) * 17.5 + 105];
 }
 const geo = (pts: [number, number][]): Pt[] => pts.map(([lon, lat]) => ll(lon, lat));
 

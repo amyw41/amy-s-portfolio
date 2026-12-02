@@ -47,7 +47,7 @@ export const ROADMAP_STOPS: RoadmapStop[] = [
     place: "Calgary, AB",
     when: "where I grew up",
     x: 29.2,
-    y: 44.2,
+    y: 48.1,
     marker: {
       photo: { src: "/images/etc/dance1.webp", alt: "Amy dancing" },
       caption: "grew up dancing, drawing and debating",
@@ -69,7 +69,7 @@ export const ROADMAP_STOPS: RoadmapStop[] = [
     place: "Waterloo, ON",
     when: "now",
     x: 53.4,
-    y: 63.4,
+    y: 67.3,
     label: "left",
     marker: {
       photo: { src: "/images/etc/drawing2.webp", alt: "A drawing" },
@@ -91,7 +91,7 @@ export const ROADMAP_STOPS: RoadmapStop[] = [
     place: "Next stop?",
     when: "to be continued",
     x: 77.1,
-    y: 62.8,
+    y: 66.7,
     label: "above",
     marker: { caption: "placeholder: somewhere new" },
     panel: {

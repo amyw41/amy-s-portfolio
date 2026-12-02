@@ -359,19 +359,19 @@
   stroke-dasharray: 7 6;
 }
 
-/* The map's title, on the paper in the bottom left, in the open space
- * south of the border. */
+/* The map's title, on the paper, centred along the top of the map. */
 .title {
   position: absolute;
-  bottom: 2%;
-  left: 6%;
+  top: 0;
+  left: 0;
+  right: 0;
   margin: 0;
   font-family: var(--font-geist), system-ui, sans-serif;
   font-weight: 400;
   font-size: 24px;
   line-height: 1.2;
   letter-spacing: -0.6px;
-  text-align: left;
+  text-align: center;
 }
 
 /* ---------- pins ---------- */
@@ -624,8 +624,11 @@
     transform: none;
   }
 
+  /* Centred in the paper's top right: the photo overlaps its top left. */
   .title {
-    font-size: 22px;
+    top: -4px;
+    left: 44%;
+    font-size: 18px;
   }
 
   /* Off the stamp's right (there's no room to its left), the arrow
