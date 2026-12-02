@@ -94,18 +94,17 @@
   color: rgba(0, 0, 0, 0.55);
 }
 
-/* Its company names (Amy, 2026-12-02): links filled with the foil cloud,
- * like the footer's credit, so they stand out of the muted line; weight
- * 400 so the colour has enough letter to show in. The cloud is at least
- * 180px wide (so even a short name shows several colours) and each name
- * starts at its own patch of it (--caption-start, Sidebar.tsx); a mouse
- * over it slides the colours with the pointer (--caption-shift). */
+/* Its company names (Amy, 2026-12-02): links filled with a random scatter of
+ * overlapping foil-coloured blobs, a different one per name, so they stand
+ * out of the muted line; weight 400 so the colour has enough letter to show
+ * in. A mouse over one slides the blobs with the pointer (--caption-shift). */
 .captionLink {
   font-weight: 400;
   color: transparent;
-  background: var(--foil-cloud);
-  background-size: max(200%, 180px) 100%;
-  background-position: var(--caption-shift, var(--caption-start, 0%)) 50%;
+  /* background-image is set inline: each name's own blobs (Sidebar.tsx
+   * captionBlobs). A little wider than the name, so the pointer can slide it. */
+  background-size: 140% 100%;
+  background-position: var(--caption-shift, 50%) 50%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-box-decoration-break: clone;

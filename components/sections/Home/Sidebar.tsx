@@ -318,15 +318,58 @@ function CaseStudyRow({
   );
 }
 
-/** Where in the foil cloud each caption link starts (% across it), so the
- * three names each show a different patch of colour. */
-const CAPTION_FOIL_START = [8, 52, 94];
+/** The foil cloud's colours (app/globals.css --foil-cloud), all about the
+ * same brightness so any two blend cleanly. */
+const CAPTION_BLOB_COLOURS = ["#ffd45c", "#ffa07a", "#ff8cc0", "#b38cf0", "#4f8ff0", "#6fa8f5", "#e0408a"];
 
-/** A company in the sidebar's caption: a link (new tab) filled with the foil
- * cloud like the footer's credit, each at its own patch of it; with a mouse
- * over it the colours slide through the letters with the pointer and ease
- * back on leave. Reduced motion: it stays put. */
-function CaptionLink({ href, label, start }: { href: string; label: string; start: number }) {
+/** A small seeded random (mulberry32), so a name's blobs are the same on the
+ * server and in the browser, and on every visit. */
+function seededRandom(text: string) {
+  let a = 0;
+  for (const ch of text) a = (Math.imul(a ^ ch.charCodeAt(0), 2654435761) + 0x9e3779b9) | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Blue next to yellow blends to grey (the foil cloud keeps them apart too). */
+const clashes = (a: string, b: string) => {
+  const blue = (c: string) => c === "#4f8ff0" || c === "#6fa8f5";
+  return (a === "#ffd45c" && blue(b)) || (b === "#ffd45c" && blue(a));
+};
+
+/** A caption link's fill: a random scatter of overlapping soft blobs in the
+ * foil colours over a wash of one of them, one blob for every ~3 letters.
+ * Seeded by the name, so each company gets its own and keeps it. */
+function captionBlobs(label: string): string {
+  const rand = seededRandom(label);
+  const pick = () => CAPTION_BLOB_COLOURS[Math.floor(rand() * CAPTION_BLOB_COLOURS.length)];
+  const count = Math.max(5, Math.round(label.length / 3));
+  const blobs: string[] = [];
+  let last = "";
+  for (let i = 0; i < count; i++) {
+    let c = pick();
+    while (c === last || clashes(c, last)) c = pick();
+    last = c;
+    const x = ((i + rand()) / count) * 100;
+    const y = rand() * 100;
+    const w = 14 + rand() * 18;
+    const h = 90 + rand() * 80;
+    blobs.push(`radial-gradient(ellipse ${w.toFixed(0)}% ${h.toFixed(0)}% at ${x.toFixed(0)}% ${y.toFixed(0)}% in oklch, ${c}, ${c}00)`);
+  }
+  const wash = pick();
+  blobs.push(`linear-gradient(${wash}, ${wash})`);
+  return blobs.join(", ");
+}
+
+/** A company in the sidebar's caption: a link (new tab) filled with its own
+ * random scatter of foil blobs (captionBlobs); with a mouse over it the
+ * blobs slide through the letters with the pointer and ease back on leave.
+ * Reduced motion: it stays put. */
+function CaptionLink({ href, label }: { href: string; label: string }) {
   const reduced = useReducedMotion() ?? false;
   const ref = useRef<HTMLAnchorElement>(null);
   const shift = (e: PointerEvent<HTMLAnchorElement> | null) => {
@@ -347,7 +390,7 @@ function CaptionLink({ href, label, start }: { href: string; label: string; star
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ "--caption-start": `${start}%`, "--caption-shift-ms": `${FOOTER_CREDIT_SHIFT_MS}ms` } as CSSProperties}
+      style={{ backgroundImage: captionBlobs(label), "--caption-shift-ms": `${FOOTER_CREDIT_SHIFT_MS}ms` } as CSSProperties}
       onPointerMove={shift}
       onPointerLeave={() => shift(null)}
     >
@@ -465,7 +508,7 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
           typeof part === "string" ? (
             part
           ) : (
-            <CaptionLink key={i} href={part.href} label={part.label} start={CAPTION_FOIL_START[i % CAPTION_FOIL_START.length]} />
+            <CaptionLink key={i} href={part.href} label={part.label} />
           ),
         )}
       </p>
