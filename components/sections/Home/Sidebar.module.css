@@ -94,6 +94,20 @@
   color: rgba(0, 0, 0, 0.55);
 }
 
+/* Its company names (Amy, 2026-12-02): links filled with the foil cloud,
+ * like the footer's credit, so they stand out of the muted line; weight
+ * 400 so the colour has enough letter to show in. */
+.captionLink {
+  font-weight: 400;
+  color: transparent;
+  background: var(--foil-cloud);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* ---------- headings and their items ---------- */
 
 /* Stretches to the sidebar's width (its heading stays shrink-wrapped) so a

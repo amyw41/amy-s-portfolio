@@ -419,7 +419,17 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
         />
       </nav>
 
-      <p className={styles.caption}>{copy.caption}</p>
+      <p className={styles.caption}>
+        {copy.caption.map((part, i) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <a key={i} className={styles.captionLink} href={part.href} target="_blank" rel="noopener noreferrer">
+              {part.label}
+            </a>
+          ),
+        )}
+      </p>
     </aside>
   );
 });

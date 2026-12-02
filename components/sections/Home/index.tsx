@@ -5,7 +5,6 @@ import { AnimatePresence } from "framer-motion";
 import styles from "./Home.module.css";
 import Sidebar, { type HomeMode } from "./Sidebar";
 import WorkGrid, { preloadWorkCovers } from "./WorkGrid";
-import ScrollCue from "./ScrollCue";
 import { useScrollSwitch } from "./useScrollSwitch";
 import BuzzPath from "@/components/ui/BuzzPath";
 import JarView from "./JarView";
@@ -320,9 +319,8 @@ export default function Home() {
           )
         ) : (
         <>
-        {/* Scrolling switches between the jar and the work; on mobile, where
-         * it doesn't, these tap cues do. */}
-        <ScrollCue mode={mode} onActivate={changeMode} />
+        {/* Scrolling switches between the jar and the work. (The tap cues,
+         * ScrollCue.tsx, are no longer shown anywhere: Amy, 2026-12-02.) */}
         {/* mode="wait": one view at a time — the leaving one finishes its
          * exit before the next starts (jar → work: the jar drops all the way
          * out of view, then "what's inside?" and the grid come in; work →
