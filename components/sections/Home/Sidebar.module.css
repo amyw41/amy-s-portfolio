@@ -110,17 +110,24 @@
   background-clip: text;
 }
 
-/* The foil hover's blob (components/ui/Foil): under the mouse the letters
- * take the far side of the cloud from the name's own patch
- * (--caption-blob, Sidebar.tsx), so the circle stands out in other colours
- * (blue in a warm name, peach in a cool one). */
-.captionLink [data-foil] {
-  /* background-image, not the shorthand: the shorthand would reset
-   * Foil's background-clip: text and fill the whole circle. */
-  background-image: var(--foil-grain), var(--foil-cloud);
-  background-size: 96px 96px, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%;
-  background-position: 0 0, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%;
-  background-repeat: repeat, no-repeat;
+/* Hover (Amy, 2026-12-03, in place of the circle under the mouse): the
+ * whole name's cloud slides to its far side (--caption-far, Sidebar.tsx),
+ * so a warm name turns cool and back. Timings from lib/motion.ts
+ * (CAPTION_SLIDE_IN_MS / _OUT_MS, ease-out), passed in by Sidebar.tsx. The
+ * grain stays put. Mouse only; reduced motion swaps without sliding. */
+.captionFill {
+  transition: background-position var(--caption-slide-out-ms, 400ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .captionLink:hover .captionFill {
+    background-position: 0 0, var(--caption-far, 0%) 50%, var(--caption-far, 0%) 50%, var(--caption-far, 0%) 50%, var(--caption-far, 0%) 50%, var(--caption-far, 0%) 50%, var(--caption-far, 0%) 50%, var(--caption-far, 0%) 50%;
+    transition-duration: var(--caption-slide-in-ms, 500ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .captionFill {
+    transition: none;
+  }
 }
 
 /* ---------- headings and their items ---------- */

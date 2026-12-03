@@ -9,6 +9,8 @@ import { content } from "@/lib/content";
 import { PROJECTS } from "@/lib/projects";
 import {
   ARROW_HOVER_DEG,
+  CAPTION_SLIDE_IN_MS,
+  CAPTION_SLIDE_OUT_MS,
   CHEVRON_OPEN_DEG,
   CHEVRON_TURN_S,
   DROPDOWN_CLOSE_S,
@@ -326,24 +328,28 @@ const CAPTION_CLOUD_START = [75, 100, 88];
 
 /** A company in the sidebar's caption: a link (new tab) filled with the
  * foil cloud like the footer credit (components/ui/FooterStrip/
- * FooterCredit), each name at its own patch of it. With a mouse, the footer
- * links' foil hover (components/ui/Foil): a blob of the cloud's far side
- * follows the pointer through the letters (Amy, 2026-12-02: "a circle around
- * my mouse"). Reduced motion: the blob doesn't trail. */
-function CaptionLink({ href, label, start, seed }: { href: string; label: string; start: number; seed: number }) {
-  const foil = useFoil(seed);
+ * FooterCredit), each name at its own patch of it. With a mouse, hovering
+ * slides the whole name's cloud to its far side (--caption-far) over
+ * CAPTION_SLIDE_IN_MS, and back over CAPTION_SLIDE_OUT_MS on leave (Amy,
+ * 2026-12-03: tried in place of the circle that followed the mouse).
+ * Reduced motion: the colours swap without sliding. */
+function CaptionLink({ href, label, start }: { href: string; label: string; start: number }) {
   return (
     <a
-      className={`${styles.captionLink} ${foilHostText}`}
+      className={styles.captionLink}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ "--caption-start": `${start}%`, "--caption-blob": `${start > 50 ? 0 : 100}%` } as CSSProperties}
-      {...foil.handlers}
+      style={
+        {
+          "--caption-start": `${start}%`,
+          "--caption-far": `${start > 50 ? 0 : 100}%`,
+          "--caption-slide-in-ms": `${CAPTION_SLIDE_IN_MS}ms`,
+          "--caption-slide-out-ms": `${CAPTION_SLIDE_OUT_MS}ms`,
+        } as CSSProperties
+      }
     >
-      <FoilText foil={foil} baseClassName={styles.captionFill}>
-        {label}
-      </FoilText>
+      <span className={styles.captionFill}>{label}</span>
     </a>
   );
 }
@@ -455,7 +461,7 @@ export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
           typeof part === "string" ? (
             part
           ) : (
-            <CaptionLink key={i} href={part.href} label={part.label} start={CAPTION_CLOUD_START[i % CAPTION_CLOUD_START.length]} seed={i * 7 + 3} />
+            <CaptionLink key={i} href={part.href} label={part.label} start={CAPTION_CLOUD_START[i % CAPTION_CLOUD_START.length]} />
           ),
         )}
       </p>

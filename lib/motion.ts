@@ -70,6 +70,13 @@ export const WORK_HOVER_WASH = 0.22;
 export const WORK_HOVER_IN_MS = 250;
 export const WORK_HOVER_OUT_MS = 200;
 
+// Sidebar caption's company names (Home/Sidebar.module.css .captionLink):
+// on hover the name's foil cloud slides to its far side over
+// CAPTION_SLIDE_IN_MS (ease-out) and back over CAPTION_SLIDE_OUT_MS on
+// leave (Amy, 2026-12-03: tried in place of the circle under the mouse).
+export const CAPTION_SLIDE_IN_MS = 500;
+export const CAPTION_SLIDE_OUT_MS = 400;
+
 // The jar's cartoon moves (Home/JarView.tsx, brief Part 2.4).
 // jar → work: anticipation — lift JAR_ANTICIPATE_PX and squash to
 // JAR_ANTICIPATE_SCALE_Y over JAR_ANTICIPATE_S — then drop down out of the
