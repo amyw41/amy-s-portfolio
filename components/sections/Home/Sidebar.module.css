@@ -101,9 +101,11 @@
  * the caption (Amy: not thicker). */
 .captionFill {
   color: transparent;
-  background: var(--foil-cloud);
-  background-size: 200% 200%;
-  background-position: var(--caption-start, 0%) 50%;
+  /* The cloud (7 layers) with the grain on top (app/globals.css); sizes
+   * and positions are listed per layer, grain first. */
+  background: var(--foil-grain), var(--foil-cloud);
+  background-size: 96px 96px, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%;
+  background-position: 0 0, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%;
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -113,8 +115,12 @@
  * (--caption-blob, Sidebar.tsx), so the circle stands out in other colours
  * (blue in a warm name, peach in a cool one). */
 .captionLink [data-foil] {
-  background-size: 200% 200%;
-  background-position: var(--caption-blob, 0%) 50%;
+  /* background-image, not the shorthand: the shorthand would reset
+   * Foil's background-clip: text and fill the whole circle. */
+  background-image: var(--foil-grain), var(--foil-cloud);
+  background-size: 96px 96px, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%;
+  background-position: 0 0, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%;
+  background-repeat: repeat, no-repeat;
 }
 
 /* ---------- headings and their items ---------- */

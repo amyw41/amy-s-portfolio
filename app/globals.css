@@ -175,6 +175,11 @@ html[data-zoom-freeze] body {
     radial-gradient(circle at 88% 30% in oklch, #8fb8ff, #8fb8ff00 34%),
     radial-gradient(circle at 84% 88% in oklch, #a8cbff, #a8cbff00 28%),
     linear-gradient(115deg in oklch, #ff7eb6, #ff98c4 50%, #ff7eb6);
+  /* Grain for the foil (Amy, 2026-12-03: the caption's foil read light and
+   * flat): fine dark specks (fractal noise, the darkest ~third of it as
+   * see-through black), laid over the cloud as its top layer so it's
+   * clipped to the letters with it. Tiles every 96px. */
+  --foil-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.2 0 0 0 0.72'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* ---------- foil hover blobs ---------- */
