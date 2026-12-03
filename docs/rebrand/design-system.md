@@ -9,7 +9,7 @@ Values are given at the 1536×696 laptop size. Layout spacing scales with the wi
 | Token | Value |
 |---|---|
 | Font | Geist |
-| Annotation hand (doodle labels only) | Gaegu Light (300), 19px, +0.02em tracking — a thin, monoline, separate-letter handwriting like a café menu board. Used for the "scroll down!" label, the road sign, "come back soon!", and the About page's "click to learn about me!" hint (the About map's own lettering is Geist since 2026-12-02) |
+| Annotation hand (doodle labels only) | Gaegu Light (300), 19px, +0.02em tracking — a thin, monoline, separate-letter handwriting like a café menu board. Used for the "scroll down!" label, the road sign, "come back soon!", the About page's "click to learn about me!" hint, and the About map's pin labels (16px, 1.2 line height; Amy, 2026-12-03: the map is hand-drawn; its title stays Geist) |
 | Mono (Consolas on Windows, the system mono elsewhere) | only inside CyberSea's 3D demo (its own app UI: the Settings panel's labels, the loading text), and always 14px with -0.6px letter spacing there (Amy's rule, 2026-11-25). The page itself is all Geist (2026-11-26: "one font") |
 | Letter spacing | -0.6px everywhere on the site (body, home, case studies, Play, big titles). The one exception is the hand-drawn doodle label (+0.02em, above) |
 | Size | 14px everywhere in the sidebar, line-height 1.45 (no separate large name) |
