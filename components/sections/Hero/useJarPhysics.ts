@@ -615,6 +615,15 @@ export function useJarPhysics(
       /** Stage left relative to the viewport, real px, frozen like
        * containerTop (keepInWindow's side bounds). */
       let containerLeft = 0;
+      /** keepInWindow: items that fell off the bottom of the screen while
+       * the jar's mouth was scrolled out of view. Each waits above the page
+       * until the mouth is back on screen, then drops from the screen's top,
+       * so the fall back in is always seen. */
+      const parkedIds = new Set<string>();
+      /** keepInWindow: an item is out of the jar, falling down the page.
+       * The loop keeps running for it even once the jar has scrolled out of
+       * view, so it falls on instead of freezing behind the text. */
+      let itemFallingOut = false;
       let wallBodies: Matter.Body[] = [];
       let textPlatformBodies: Matter.Body[] = [];
       let pinReleaseYPx = 0;
@@ -1203,13 +1212,32 @@ export function useJarPhysics(
           // keepInWindow (phones): the page scrolls, so the screen's bottom
           // is read live; a frozen one sat mid-screen once the page was
           // scrolled, and an item vanished as it reached the text there.
-          const fallOutY = keepInWindow
-            ? window.innerHeight - (container!.getBoundingClientRect().bottom - height)
-            : respawnY;
+          const liveTop = keepInWindow ? container!.getBoundingClientRect().bottom - height : containerTop;
+          const fallOutY = keepInWindow ? window.innerHeight - liveTop : respawnY;
+          // The screen's top edge in the stage's space, and whether the jar's
+          // mouth is on screen to watch an item drop into.
+          const screenTop = -liveTop;
+          const mouthInView = screenTop < mouthY;
+          itemFallingOut = false;
           for (const { id, body, halfWidth, halfHeight } of physicsItems) {
             const hw = halfWidth * BODY_SCALE;
             const hh = halfHeight * BODY_SCALE;
             let { x, y } = body.position;
+
+            if (parkedIds.has(id)) {
+              const parkX = (TARGET_X_FRACTION[id] ?? 0.5) * width;
+              if (mouthInView) {
+                parkedIds.delete(id);
+                Body.setPosition(body, { x: parkX, y: screenTop - hh - RESPAWN_LEAD_PX * scale });
+                teleportedIds.add(id);
+              } else {
+                Body.setPosition(body, { x: parkX, y: -containerTop - hh - RESPAWN_LEAD_PX * scale });
+              }
+              Body.setVelocity(body, { x: 0, y: 0 });
+              Body.setAngularVelocity(body, 0);
+              Sleeping.set(body, false);
+              continue;
+            }
 
             // Beside the jar, i.e. lifted out and carried off. A body in the
             // pile always has its centre inside these bounds.
@@ -1225,7 +1253,10 @@ export function useJarPhysics(
                   x = clampedX;
                 }
               }
-              if (y < fallOutY) continue;
+              if (y < fallOutY) {
+                itemFallingOut = true;
+                continue;
+              }
               // Let go first, or the constraint would haul it back down.
               if (dragBody === body) endDrag();
               const item = itemsById.get(id);
@@ -1234,8 +1265,11 @@ export function useJarPhysics(
                 // Above the frozen initial viewport top, not the load-in
                 // point or the live scroll position: scrolling shouldn't
                 // change where this lands.
-                y: -containerTop - hh - RESPAWN_LEAD_PX * scale,
+                // keepInWindow: just above the screen's top as it is now, so
+                // it's seen falling in, or parked until the mouth is in view.
+                y: (keepInWindow && mouthInView ? screenTop : -containerTop) - hh - RESPAWN_LEAD_PX * scale,
               });
+              if (keepInWindow && !mouthInView) parkedIds.add(id);
               Body.setAngle(body, ((item?.rotate ?? 0) * Math.PI) / 180);
               Body.setVelocity(body, { x: 0, y: 0 });
               Body.setAngularVelocity(body, 0);
@@ -1611,12 +1645,15 @@ export function useJarPhysics(
           }
           renderInterpolated(accumulator / STEP_MS);
           rafId = requestAnimationFrame(rafTick);
+          // Kept running only for a falling item (keepInWindow): stop once
+          // it's gone, if the jar is still out of view.
+          if (!isIntersecting && !itemFallingOut) updateRunning();
         }
 
         let isIntersecting = true;
         let isRunning = false;
         const updateRunning = () => {
-          const shouldRun = isIntersecting && !document.hidden;
+          const shouldRun = (isIntersecting || (keepInWindow && itemFallingOut)) && !document.hidden;
           if (shouldRun && !isRunning) {
             lastTime = performance.now();
             accumulator = 0;
