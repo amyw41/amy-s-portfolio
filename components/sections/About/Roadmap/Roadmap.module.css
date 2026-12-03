@@ -6,6 +6,8 @@
 .page {
   /* Washi tape: see-through soft pink with white polka dots. */
   --washi: rgba(255, 196, 216, 0.78);
+  /* Matte paper tape: a warm off-white, almost opaque. */
+  --paper-tape: rgba(233, 232, 223, 0.94);
   --washi-dot: rgba(255, 255, 255, 0.85);
   /* Clear tape: a frosty, barely-grey haze (no tint). */
   --clear-tape: rgba(232, 234, 236, 0.28);
@@ -350,7 +352,8 @@
 /* The map's tape (2026-12-03): two strips crossed in an imperfect X, both
  * with torn ends: underneath, frosty clear tape (a faint grey haze, a
  * fine grain, crinkle highlights); on top, see-through pink washi tape with white
- * polka dots. ::before is the bottom strip, ::after the top one. */
+ * polka dots. ::before is the bottom strip, ::after the top one.
+ * (2026-12-03: the top strip is now matte off-white paper tape, not pink.) */
 .mapTape::before,
 .mapTape::after {
   content: "";
@@ -385,10 +388,13 @@
 .mapTape::after {
   width: 86%;
   transform: translate(-44%, -42%) rotate(17deg);
-  background-color: var(--washi);
-  background-image: radial-gradient(circle, var(--washi-dot) 0 2px, transparent 2.6px);
-  background-size: 9px 9px;
-  background-position: 6px 4px;
+  background:
+    /* Soft creases: a light ridge with a gentle shade on one side. */
+    linear-gradient(72deg, transparent 30%, rgba(0, 0, 0, 0.05) 33%, rgba(255, 255, 255, 0.6) 35%, transparent 39%),
+    linear-gradient(104deg, transparent 58%, rgba(255, 255, 255, 0.55) 61%, rgba(0, 0, 0, 0.06) 64%, transparent 68%),
+    /* Its two long edges, a faint shade each. */
+    linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1.5px calc(100% - 1.5px), rgba(0, 0, 0, 0.08) calc(100% - 1px)),
+    var(--paper-tape);
 }
 
 /* ---------- the map, on torn paper ---------- */
