@@ -344,6 +344,24 @@
 
 /* ---------- the map, on torn paper ---------- */
 
+/* The map's tape: the stamp's tape (same strip, colour and torn ends, the
+ * same width as the stamp's), across the paper's top right corner. */
+.mapTape {
+  position: absolute;
+  top: 3%;
+  right: 2%;
+  z-index: 4;
+  width: calc(var(--stamp-w) * 0.3);
+  height: 24px;
+  transform: translate(50%, -50%) rotate(38deg);
+  background: rgba(236, 228, 208, 0.82);
+  pointer-events: none;
+  clip-path: polygon(
+    0% 0%, 3% 18%, 0% 36%, 3% 54%, 0% 72%, 3% 90%, 0% 100%,
+    100% 100%, 97% 82%, 100% 64%, 97% 46%, 100% 28%, 97% 10%, 100% 0%
+  );
+}
+
 /* Turned a little against the stamp's tilt. */
 .paper {
   position: relative;
@@ -691,6 +709,11 @@
     align-items: flex-start;
     transform: rotate(4deg);
     transform-origin: 0 0;
+  }
+
+  /* Kept inside the screen's edge. */
+  .mapTape {
+    right: 7%;
   }
 
   .hintArrow {

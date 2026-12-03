@@ -284,6 +284,9 @@ export default function MapStage() {
       <svg className={styles.paperSvg} viewBox={`0 0 ${PAPER_W} ${PAPER_H}`} preserveAspectRatio="none" aria-hidden="true">
         <path className={styles.paperFill} d={PAPER_PATH} strokeWidth={LINE_STROKE_WIDTH} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
+      {/* A strip of the stamp's masking tape across the paper's top right
+       * corner, holding it to the page like the stamp (Amy, 2026-12-03). */}
+      <span className={styles.mapTape} aria-hidden="true" />
       <div className={styles.mapBox}>
         {/* The title, on the paper, centred at the top (Amy, 2026-12-02). */}
         <h1 className={styles.title}>{"Amy's Life Map"}</h1>
