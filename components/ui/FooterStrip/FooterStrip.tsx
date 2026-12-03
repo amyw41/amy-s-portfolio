@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollToTop } from "@/components/ui/SmoothScroll/SmoothScroll";
 import type { Ref } from "react";
 import styles from "./FooterStrip.module.css";
 import FooterLink from "./FooterLink";
@@ -39,12 +40,7 @@ export default function FooterStrip({
   className?: string;
   onBackToTop?: () => void;
 }) {
-  const backToTop =
-    onBackToTop ??
-    (() => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    });
+  const backToTop = onBackToTop ?? scrollToTop;
   return (
     <footer ref={ref} className={`${gaegu.variable} ${styles.strip} ${className}`}>
       <nav className={styles.links} aria-label={content.en.sidebar.social.label}>

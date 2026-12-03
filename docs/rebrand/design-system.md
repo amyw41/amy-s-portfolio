@@ -112,6 +112,7 @@ Sidebar, top to bottom:
 
 | Token | Value |
 |---|---|
+| Smooth scroll | the case studies and About (2026-12-03, Amy, after franceszhao.ca and rachelchen.tech; components/ui/SmoothScroll, Lenis): with a mouse wheel or trackpad the page glides to a stop, moving 8.5% of the remaining way each frame (`SMOOTH_SCROLL_LERP` 0.085); "back to top" scrolls through it. Not on home (the jar / work switch reads the wheel) or Play; phones keep their own touch scrolling; off under reduced motion; scrollable boxes inside the page scroll natively |
 | Hover circle draw | 600ms ease-in-out, the same pace drawing on (hover) and off (leave), like a pen going round |
 | Social icon foil reveal | rises in / follows / sinks out, trailing the mouse by 180ms ease-out; reduced motion: instant |
 | Chevron turn | 200ms, 180° |

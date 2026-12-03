@@ -59,6 +59,13 @@ label {
   touch-action: manipulation;
 }
 
+/* Smooth scroll (components/ui/SmoothScroll, Lenis): while it's on, the page
+ * keeps its natural height so Lenis can measure it. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 /* A long press on a control doesn't select its label or pop the
  * copy / share callout; text that's content stays selectable. */
 button,

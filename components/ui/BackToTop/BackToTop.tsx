@@ -1,5 +1,6 @@
 "use client";
 
+import { scrollToTop } from "@/components/ui/SmoothScroll/SmoothScroll";
 import { useEffect, useRef, useState } from "react";
 import styles from "./BackToTop.module.css";
 import ScrollHint from "@/components/sections/Home/ScrollHint";
@@ -57,10 +58,7 @@ export default function BackToTop() {
         shown={away}
         up
         short
-        onActivate={() => {
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-        }}
+        onActivate={scrollToTop}
         label={copy.backToTop}
         ariaLabel={copy.backToTopLabel}
         className={styles.hint}

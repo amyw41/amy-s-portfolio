@@ -104,6 +104,11 @@ export const JAR_RETURN_S = 0.25;
 export const JAR_POP_IN_S = 0.5;
 export const JAR_POP_IN_SCALE = 0.94;
 export const JAR_POP_IN_PX = 12;
+// Smooth scroll (components/ui/SmoothScroll; the case studies and About,
+// Amy 2026-12-03): each frame the page moves this share of the way to where
+// the wheel sent it, so it glides to a stop instead of jumping. Lower is
+// slower; Lenis's own default is 0.1.
+export const SMOOTH_SCROLL_LERP = 0.085;
 // The load-in's sidebar (Home/index.tsx, Home.module.css .introReveal):
 // its parts come in top to bottom, INTRO_SIDEBAR_STAGGER_S apart, rising
 // INTRO_SIDEBAR_RISE_PX.
