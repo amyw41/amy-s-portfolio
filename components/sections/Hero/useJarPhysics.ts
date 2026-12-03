@@ -615,14 +615,12 @@ export function useJarPhysics(
       /** Stage left relative to the viewport, real px, frozen like
        * containerTop (keepInWindow's side bounds). */
       let containerLeft = 0;
-      /** keepInWindow: items that fell off the bottom of the screen while
-       * the jar's mouth was scrolled out of view. Each waits above the page
-       * until the mouth is back on screen, then drops from the screen's top,
-       * so the fall back in is always seen. */
-      const parkedIds = new Set<string>();
-      /** keepInWindow: an item is out of the jar, falling down the page.
-       * The loop keeps running for it even once the jar has scrolled out of
-       * view, so it falls on instead of freezing behind the text. */
+      /** keepInWindow: items that fell off the bottom of the screen and are
+       * dropping back into the jar, until they land. */
+      const returningIds = new Set<string>();
+      /** keepInWindow: an item is out of the jar, falling down the page or
+       * back into the jar. The loop keeps running for it even once the jar
+       * has scrolled out of view, so it never freezes or waits. */
       let itemFallingOut = false;
       let wallBodies: Matter.Body[] = [];
       let textPlatformBodies: Matter.Body[] = [];
@@ -1218,26 +1216,13 @@ export function useJarPhysics(
           // mouth is on screen to watch an item drop into.
           const screenTop = -liveTop;
           const mouthInView = screenTop < mouthY;
-          itemFallingOut = false;
+          for (const id of returningIds) if (landedIds.has(id)) returningIds.delete(id);
+          itemFallingOut = returningIds.size > 0;
           for (const { id, body, halfWidth, halfHeight } of physicsItems) {
             const hw = halfWidth * BODY_SCALE;
             const hh = halfHeight * BODY_SCALE;
             let { x, y } = body.position;
 
-            if (parkedIds.has(id)) {
-              const parkX = (TARGET_X_FRACTION[id] ?? 0.5) * width;
-              if (mouthInView) {
-                parkedIds.delete(id);
-                Body.setPosition(body, { x: parkX, y: screenTop - hh - RESPAWN_LEAD_PX * scale });
-                teleportedIds.add(id);
-              } else {
-                Body.setPosition(body, { x: parkX, y: -containerTop - hh - RESPAWN_LEAD_PX * scale });
-              }
-              Body.setVelocity(body, { x: 0, y: 0 });
-              Body.setAngularVelocity(body, 0);
-              Sleeping.set(body, false);
-              continue;
-            }
 
             // Beside the jar, i.e. lifted out and carried off. A body in the
             // pile always has its centre inside these bounds.
@@ -1266,10 +1251,14 @@ export function useJarPhysics(
                 // point or the live scroll position: scrolling shouldn't
                 // change where this lands.
                 // keepInWindow: just above the screen's top as it is now, so
-                // it's seen falling in, or parked until the mouth is in view.
+                // it's seen falling in; above the page if the mouth is
+                // scrolled out of view (it falls in on its own).
                 y: (keepInWindow && mouthInView ? screenTop : -containerTop) - hh - RESPAWN_LEAD_PX * scale,
               });
-              if (keepInWindow && !mouthInView) parkedIds.add(id);
+              if (keepInWindow) {
+                returningIds.add(id);
+                itemFallingOut = true;
+              }
               Body.setAngle(body, ((item?.rotate ?? 0) * Math.PI) / 180);
               Body.setVelocity(body, { x: 0, y: 0 });
               Body.setAngularVelocity(body, 0);
