@@ -170,20 +170,25 @@
 
   /* The jar first, at the top of the page (Amy, 2026-12-02), then the
    * sidebar (the star and the intro first: Amy, 2026-12-03), then the work.
-   * Clipped so the items falling in from above stay in its own box. */
+   * Not clipped (Amy, 2026-12-03): an item dragged out of the jar falls on
+   * down the page, behind everything under the jar (the sidebar and the
+   * work sit a layer above, z-index 1), until it's off the bottom of the
+   * screen, then drops back in from above (useJarPhysics's respawn). */
   .stage {
     order: -1;
     /* Just the jar's height (it's 70% of the width wide, at most 420px on
      * a tablet) plus 24px above and below, so the first screen isn't mostly
      * empty. */
     height: calc(min(70vw, 420px) * 2257 / 1600 + 48px);
-    overflow: clip;
+    z-index: 0;
   }
 }
 
 /* Phones: the work under the sidebar, in the page's own scroll. */
 .phoneWork {
   container-type: inline-size;
+  position: relative;
+  z-index: 1;
 }
 
 /* ---------- the zoom into a case study (components/ui/CaseZoom) ---------- */

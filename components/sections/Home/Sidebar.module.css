@@ -313,7 +313,11 @@
     display: contents;
   }
 
+  /* A layer above the jar's stage, so items falling out of the jar pass
+   * behind the text (Home.module.css .stage). */
   .sidebar > * {
+    position: relative;
+    z-index: 1;
     margin-inline: 16px;
   }
 
