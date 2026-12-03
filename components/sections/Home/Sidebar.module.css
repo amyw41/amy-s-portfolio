@@ -96,30 +96,25 @@
 
 /* Its company names (Amy, 2026-12-02): links in the footer credit's style
  * (FooterStrip.module.css .credit): the foil cloud at 200% 200%, clipped to
- * the letters (.captionFill, the text under the foil hover's copy), sliding
- * with the mouse (--caption-shift). Each name starts at its own patch
- * (--caption-start, Sidebar.tsx), so they differ. Same weight as the rest of
+ * the letters (.captionFill, the text under the foil hover's copy). Each
+ * name shows its own patch (--caption-start, Sidebar.tsx), so they differ. Same weight as the rest of
  * the caption (Amy: not thicker). */
 .captionFill {
   color: transparent;
   background: var(--foil-cloud);
   background-size: 200% 200%;
-  background-position: var(--caption-shift, var(--caption-start, 0%)) 50%;
+  background-position: var(--caption-start, 0%) 50%;
   -webkit-background-clip: text;
   background-clip: text;
 }
 
 /* The foil hover's blob (components/ui/Foil): under the mouse the letters
- * take a tighter patch of the cloud, so the circle reads as its own swirl of
- * colour against the name's gradient. */
+ * take the far side of the cloud from the name's own patch
+ * (--caption-blob, Sidebar.tsx), so the circle stands out in other colours
+ * (blue in a warm name, peach in a cool one). */
 .captionLink [data-foil] {
-  background-size: 90% 260%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .captionFill {
-    transition: background-position calc(var(--caption-shift-ms) * var(--slow, 1)) ease-out;
-  }
+  background-size: 200% 200%;
+  background-position: var(--caption-blob, 0%) 50%;
 }
 
 /* ---------- headings and their items ---------- */

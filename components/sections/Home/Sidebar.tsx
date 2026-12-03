@@ -17,7 +17,6 @@ import {
   DROPDOWN_OPEN_S,
   OVAL_DRAW_S,
   slowTransition,
-  FOOTER_CREDIT_SHIFT_MS,
 } from "@/lib/motion";
 import { buildWobblyLinePath, buildWobblyPillPath, LINE_STROKE_WIDTH, PILL_VIEW_BOX } from "@/lib/wobbly";
 import BuzzPath from "@/components/ui/BuzzPath";
@@ -322,51 +321,26 @@ function CaseStudyRow({
  * background-position), so the three show different halves of it. */
 const CAPTION_CLOUD_START = [0, 100, 45];
 
-/** A company in the sidebar's caption: a link (new tab) in the footer
- * credit's own style (components/ui/FooterStrip/FooterCredit: the foil
- * cloud at 200%, sliding with the mouse, easing back on leave), each name
- * starting at its own patch of the cloud. On top, the footer links' foil
- * hover (components/ui/Foil): a blob of a different patch of the cloud
- * follows the mouse through the letters (Amy, 2026-12-02: "a circle around
- * my mouse"). Reduced motion: the colours don't slide; the blob still
- * shows, without trailing. */
+/** A company in the sidebar's caption: a link (new tab) filled with the
+ * foil cloud like the footer credit (components/ui/FooterStrip/
+ * FooterCredit), each name at its own patch of it. With a mouse, the footer
+ * links' foil hover (components/ui/Foil): a blob of the cloud's far side
+ * follows the pointer through the letters (Amy, 2026-12-02: "a circle around
+ * my mouse"). Reduced motion: the blob doesn't trail. */
 function CaptionLink({ href, label, start, seed }: { href: string; label: string; start: number; seed: number }) {
-  const reduced = useReducedMotion() ?? false;
   const foil = useFoil(seed);
-  const ref = useRef<HTMLSpanElement>(null);
-  const shift = (e: PointerEvent<HTMLElement> | null) => {
-    const el = ref.current;
-    if (!el || reduced || (e && e.pointerType !== "mouse")) return;
-    if (!e) {
-      el.style.removeProperty("--caption-shift");
-      return;
-    }
-    const box = el.getBoundingClientRect();
-    const t = box.width ? (e.clientX - box.left) / box.width : 0.5;
-    el.style.setProperty("--caption-shift", `${(t * 100).toFixed(1)}%`);
-  };
   return (
     <a
       className={`${styles.captionLink} ${foilHostText}`}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ "--caption-start": `${start}%`, "--caption-shift-ms": `${FOOTER_CREDIT_SHIFT_MS}ms` } as CSSProperties}
-      onPointerEnter={foil.handlers.onPointerEnter}
-      onPointerMove={(e) => {
-        foil.handlers.onPointerMove(e);
-        shift(e);
-      }}
-      onPointerLeave={(e) => {
-        foil.handlers.onPointerLeave(e);
-        shift(null);
-      }}
+      style={{ "--caption-start": `${start}%`, "--caption-blob": `${start > 50 ? 0 : 100}%` } as CSSProperties}
+      {...foil.handlers}
     >
-      <span ref={ref}>
-        <FoilText foil={foil} baseClassName={styles.captionFill}>
-          {label}
-        </FoilText>
-      </span>
+      <FoilText foil={foil} baseClassName={styles.captionFill}>
+        {label}
+      </FoilText>
     </a>
   );
 }
