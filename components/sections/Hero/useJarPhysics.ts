@@ -1200,6 +1200,12 @@ export function useJarPhysics(
           // points), not a separate invented boundary.
           const mouthY = JAR_INTERIOR_POINTS[0].y * height;
 
+          // keepInWindow (phones): the page scrolls, so the screen's bottom
+          // is read live; a frozen one sat mid-screen once the page was
+          // scrolled, and an item vanished as it reached the text there.
+          const fallOutY = keepInWindow
+            ? window.innerHeight - (container!.getBoundingClientRect().bottom - height)
+            : respawnY;
           for (const { id, body, halfWidth, halfHeight } of physicsItems) {
             const hw = halfWidth * BODY_SCALE;
             const hh = halfHeight * BODY_SCALE;
@@ -1219,7 +1225,7 @@ export function useJarPhysics(
                   x = clampedX;
                 }
               }
-              if (y < respawnY) continue;
+              if (y < fallOutY) continue;
               // Let go first, or the constraint would haul it back down.
               if (dragBody === body) endDrag();
               const item = itemsById.get(id);
