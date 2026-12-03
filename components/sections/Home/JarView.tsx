@@ -6,7 +6,6 @@ import styles from "./Home.module.css";
 import JarStage from "@/components/sections/Hero/JarStage";
 import ScrollHint from "./ScrollHint";
 import { JAR_ITEMS } from "@/components/sections/Hero/items.manifest";
-import { LAYER_ORDER } from "@/components/sections/Hero/jar-layout";
 import {
   EASE_IN,
   EASE_OUT,
@@ -65,19 +64,10 @@ interface JarViewProps {
    * fires as the drop begins, so the rest of the page comes in with it. */
   loadIn?: boolean;
   onLoadInStart?: () => void;
-  /** Phones: the items fall in from above, past the star and the intro
-   * (marked data-jar-cover-text), some in front of the words and some behind
-   * (COVER_TEXT_Z). The jar itself doesn't drop in: it fades up where it
-   * sits (JAR_POP_IN_*). No landing squash: it would carry the words with it. */
-  coverText?: boolean;
+  /** Phones: the jar doesn't drop in; it fades up where it sits
+   * (JAR_POP_IN_*), with no landing squash, then the items fall in. */
+  popIn?: boolean;
 }
-
-/** Phones' falling items and the words above the jar (Amy, 2026-12-02): the
- * pile's back layers (the flat cards, the mirror, the bottle, the chips, the
- * skullpanda) pass behind the words, and from the rabbit on (the small
- * objects at the front of LAYER_ORDER) in front, so the pile's own order
- * never changes and the words stay readable. */
-const COVER_TEXT_Z = LAYER_ORDER.indexOf("rabbit");
 
 /** Fully off the stage, above or below: the view is the stage's own height,
  * so translating it by just over 100% clears it either way. */
@@ -118,7 +108,7 @@ export default function JarView({
   holdItems = false,
   loadIn = false,
   onLoadInStart,
-  coverText = false,
+  popIn = false,
 }: JarViewProps) {
   const reduced = useReducedMotion() ?? false;
   const [scope, animate] = useAnimate<HTMLDivElement>();
@@ -153,8 +143,6 @@ export default function JarView({
   const itemsReady = () =>
     itemsReadyRef.current ? Promise.resolve() : new Promise<void>((resolve) => readyWaitersRef.current.push(resolve));
   const leavingRef = useRef(false);
-  // Landed (in place, at rest), for coverText's words.
-  const [landed, setLanded] = useState(!entering);
 
   const run = (...args: Parameters<typeof animate>) => {
     const controls = (animate as (...a: Parameters<typeof animate>) => AnimationPlaybackControls)(...args);
@@ -211,11 +199,11 @@ export default function JarView({
           // Ready: stop the warm-up run and drop the jar in from above.
           setStart(false);
           setWarming(false);
-          if (coverText) scope.current.style.opacity = "0";
+          if (popIn) scope.current.style.opacity = "0";
           scope.current.style.visibility = "";
         }
         onLoadInStart?.();
-        if (coverText) {
+        if (popIn) {
           // Phones: no drop. The jar fades up where it sits, then the items
           // fall in.
           const popS = slowS(JAR_POP_IN_S);
@@ -229,14 +217,13 @@ export default function JarView({
           await run(scope.current, { y: [`-${OFF_STAGE}`, "0%"], opacity: [1, 1] }, { duration: dropS, ease: jarEase(EASE_IN, dropS) });
         }
         if (seq !== sequenceRef.current) return;
-        setLanded(true);
         // The items start the moment the jar stops (useJarPhysics measures
         // it now, at rest), and the landing squash plays as they fall in.
         setStart(true);
         await itemsReady();
         if (seq !== sequenceRef.current) return;
         const landS = slowS(JAR_LAND_S);
-        if (wrapperRef.current && !coverText) {
+        if (wrapperRef.current && !popIn) {
           await run(
             wrapperRef.current,
             { scaleX: [1, JAR_LAND_SCALE_X, 1], scaleY: [1, JAR_LAND_SCALE_Y, 1] },
@@ -312,65 +299,6 @@ export default function JarView({
 
   useEffect(() => () => onSettledChange?.(false), [onSettledChange]);
 
-  // coverText: once the jar is in place, a copy of the words above it is
-  // laid exactly over them inside this view, at COVER_TEXT_Z among the
-  // items (the real words sit outside the jar's layers, so they can't be
-  // between them). The real words stay for reading, links and clicks, just
-  // see-through, so the text isn't drawn twice.
-  useEffect(() => {
-    const view = scope.current;
-    if (!coverText || !landed || reduced || !view) return;
-    const originals = [...document.querySelectorAll<HTMLElement>("[data-jar-cover-text]")];
-    if (!originals.length) return;
-    const layer = document.createElement("div");
-    layer.className = styles.coverTextLayer;
-    layer.style.zIndex = String(COVER_TEXT_Z);
-    layer.setAttribute("aria-hidden", "true");
-    layer.inert = true;
-    const copies = originals.map((original) => {
-      const copy = original.cloneNode(true) as HTMLElement;
-      copy.removeAttribute("data-jar-cover-text");
-      layer.appendChild(copy);
-      return copy;
-    });
-    const place = () => {
-      const at = view.getBoundingClientRect();
-      originals.forEach((original, i) => {
-        const box = original.getBoundingClientRect();
-        const cs = getComputedStyle(original);
-        Object.assign(copies[i].style, {
-          position: "absolute",
-          left: `${box.left - at.left}px`,
-          top: `${box.top - at.top}px`,
-          width: `${box.width}px`,
-          margin: "0",
-          font: cs.font,
-          letterSpacing: cs.letterSpacing,
-          color: cs.color,
-          transform: "none",
-          opacity: "1",
-          transition: "none",
-        });
-      });
-    };
-    place();
-    // First, so an item on the same layer still goes in front.
-    view.prepend(layer);
-    originals.forEach((original) => original.style.setProperty("opacity", "0"));
-    view.setAttribute("data-cover-landed", "");
-    const ro = new ResizeObserver(place);
-    ro.observe(view);
-    originals.forEach((original) => ro.observe(original));
-    return () => {
-      ro.disconnect();
-      layer.remove();
-      originals.forEach((original) => original.style.removeProperty("opacity"));
-      view.removeAttribute("data-cover-landed");
-    };
-    // scope is a stable ref.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coverText, landed, reduced]);
-
   return (
     <div
       ref={scope}
@@ -384,15 +312,15 @@ export default function JarView({
           ? reduced
             ? { opacity: 0 }
             : warmFirst
-              ? { visibility: "hidden", ...(coverText ? { transformOrigin: "50% 100%" } : null) }
-              : coverText
+              ? { visibility: "hidden", ...(popIn ? { transformOrigin: "50% 100%" } : null) }
+              : popIn
                 ? { opacity: 0, transformOrigin: "50% 100%" }
                 : { transform: `translateY(-${OFF_STAGE})` }
           : undefined
       }
     >
       {/* data-intro-jar: marks the jar (handy for tests and debugging). */}
-      <div ref={wrapperRef} className={`${styles.jarWrapper} ${coverText ? styles.jarWrapperFlat : ""}`} data-intro-jar>
+      <div ref={wrapperRef} className={styles.jarWrapper} data-intro-jar>
         {/* Unmounted (not hidden) in work mode: useJarPhysics sizes
          * everything off this box's measured width, and a hidden
          * (display:none) box measures 0 — remounting rebuilds the world

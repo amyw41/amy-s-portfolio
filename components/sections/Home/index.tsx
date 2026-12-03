@@ -315,7 +315,7 @@ export default function Home() {
               isolatedId={focusedCase}
               onImpact={handleImpact}
               onImpactsEnd={handleImpactsEnd}
-              coverText
+              popIn
             />
           )
         ) : (

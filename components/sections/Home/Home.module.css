@@ -169,8 +169,8 @@
   }
 
   /* The jar first, at the top of the page (Amy, 2026-12-02), then the
-   * sidebar, then the work. Clipped so the jar dropping in from above
-   * stays in its own box. */
+   * sidebar (the star and the intro first: Amy, 2026-12-03), then the work.
+   * Clipped so the items falling in from above stay in its own box. */
   .stage {
     order: -1;
     /* Just the jar's height (it's 70% of the width wide, at most 420px on
@@ -179,27 +179,6 @@
     height: calc(min(70vw, 420px) * 2257 / 1600 + 48px);
     overflow: clip;
   }
-}
-
-/* Phones (JarView's coverText): once the jar is in place the items fall in
- * from above, past the star and the intro, so the stage stops clipping
- * them; the copy of the words they pass in front of and behind sits in
- * this layer. The jar's box isn't a layer of its own there (no
- * will-change), so the items and the words share one. */
-@media (max-width: 1071px) {
-  .stage:has(> [data-cover-landed]) {
-    overflow: visible;
-  }
-}
-
-.coverTextLayer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.jarWrapperFlat {
-  will-change: auto;
 }
 
 /* Phones: the work under the sidebar, in the page's own scroll. */
