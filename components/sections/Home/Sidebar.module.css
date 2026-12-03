@@ -303,9 +303,9 @@
     display: none;
   }
 
-  /* Phones: the whole sidebar under the jar (Amy, 2026-12-03: the items
-   * falling past the words above it didn't work), the star and the intro
-   * first. The sidebar's box steps aside (display: contents) so its parts
+  /* Phones: the star above the jar, the rest of the sidebar under it (Amy,
+   * 2026-12-03: the items falling past the words above it didn't work),
+   * the intro first. The sidebar's box steps aside (display: contents) so its parts
    * sit in the page's own column, after the jar (Home.module.css .stage,
    * order -1), 16px in from the sides. */
   .sidebar {
@@ -317,8 +317,12 @@
     margin-inline: 16px;
   }
 
+  /* The star alone at the very top, above the jar, like a header
+   * (Amy, 2026-12-03): 24px down, 16px in. */
   .sidebar > :first-child {
+    order: -2;
     align-self: flex-start;
+    margin-top: 24px;
   }
 
   /* 12px under the intro (Amy, 2026-12-03: they were touching). */
