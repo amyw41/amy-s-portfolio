@@ -372,6 +372,11 @@ export interface JarPhysicsOptions {
    * same every time. onImpactsEnd follows once the last has rung out
    * (JAR_CLINK_RING_MS). Default: none (the recorded contacts). */
   clinkPattern?: readonly { atMs: number; strength: number }[];
+  /** An item dragged out beside the jar stays inside the window's left and
+   * right edges as it falls (it can't drift off the side), so it's seen
+   * all the way down until it leaves the bottom and respawns. Default
+   * false. */
+  keepInWindow?: boolean;
 }
 
 export function useJarPhysics(
@@ -395,6 +400,7 @@ export function useJarPhysics(
     warmOnly = false,
     onWarm,
     clinkPattern,
+    keepInWindow = false,
   }: JarPhysicsOptions = {},
 ) {
   const [ready, setReady] = useState(false);
@@ -606,6 +612,9 @@ export function useJarPhysics(
        * position: that made simply scrolling the page move the boundary, so
        * an item could respawn early depending on scroll alone. */
       let respawnY = 0;
+      /** Stage left relative to the viewport, real px, frozen like
+       * containerTop (keepInWindow's side bounds). */
+      let containerLeft = 0;
       let wallBodies: Matter.Body[] = [];
       let textPlatformBodies: Matter.Body[] = [];
       let pinReleaseYPx = 0;
@@ -1199,6 +1208,17 @@ export function useJarPhysics(
             // Beside the jar, i.e. lifted out and carried off. A body in the
             // pile always has its centre inside these bounds.
             if (x <= leftBound || x >= rightBound) {
+              if (keepInWindow) {
+                const minX = -containerLeft + hw;
+                const maxX = window.innerWidth - containerLeft - hw;
+                const clampedX = Math.min(Math.max(x, minX), Math.max(minX, maxX));
+                if (clampedX !== x) {
+                  Body.setPosition(body, { x: clampedX, y });
+                  const vx = body.velocity.x;
+                  if ((clampedX > x && vx < 0) || (clampedX < x && vx > 0)) Body.setVelocity(body, { x: 0, y: body.velocity.y });
+                  x = clampedX;
+                }
+              }
               if (y < respawnY) continue;
               // Let go first, or the constraint would haul it back down.
               if (dragBody === body) endDrag();
@@ -1298,7 +1318,7 @@ export function useJarPhysics(
         const style = getComputedStyle(container!);
         const w = parseFloat(style.width) || rect.width;
         const h = parseFloat(style.height) || rect.height;
-        return { w, h, top: rect.bottom - h };
+        return { w, h, top: rect.bottom - h, left: rect.left };
       }
 
       // Bodies are only ever created once the container has actually been
@@ -1309,6 +1329,7 @@ export function useJarPhysics(
       width = initial.w;
       height = initial.h;
       containerTop = initial.top;
+      containerLeft = initial.left;
       respawnY = window.innerHeight - containerTop;
       scale = width / REFERENCE_WIDTH;
       buildWalls(width, height, scale);
@@ -1456,6 +1477,7 @@ export function useJarPhysics(
         // A real resize does change layout, unlike a scroll, so the frozen
         // respawn reference is refreshed here. See respawnY.
         containerTop = r.top;
+        containerLeft = r.left;
         respawnY = window.innerHeight - containerTop;
         scale = width / REFERENCE_WIDTH;
         buildWalls(width, height, scale);

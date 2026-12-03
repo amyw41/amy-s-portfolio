@@ -336,6 +336,9 @@ export default function JarView({
           outlines={false}
           entranceDelayMs={JAR_ITEMS_DELAY_MS}
           skipOffscreenFall
+          // Phones: an item dragged out falls down the page in view, never
+          // off the side (Amy, 2026-12-03).
+          keepInWindow={popIn}
           onReady={handleReady}
           // The same fixed run of clinks every time the items fall in (the
           // load-in and every return from the work).

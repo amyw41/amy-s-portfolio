@@ -62,6 +62,9 @@ interface JarStageProps {
   onWarm?: () => void;
   /** Passed to useJarPhysics: a fixed run of clinks for the fall. */
   clinkPattern?: readonly { atMs: number; strength: number }[];
+  /** Passed to useJarPhysics: an item dragged out stays inside the window's
+   * sides as it falls. */
+  keepInWindow?: boolean;
 }
 
 // Memoised: whoever holds the jar (Home's JarView) re-renders as it moves
@@ -86,13 +89,14 @@ export default memo(function JarStage({
   warmOnly,
   onWarm,
   clinkPattern,
+  keepInWindow,
 }: JarStageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { ready, renderInfo, outlineMasks, registerItemEl, debugWalls, debugPhysicsEnabled, jostle } = useJarPhysics(
     containerRef,
     items,
     textPlatformsRef,
-    { start, outlines, entranceDelayMs, spawnLead, spawnGap, spawnSpeed, onImpact, onImpactsEnd, skipOffscreenFall, warmOnly, onWarm, clinkPattern },
+    { start, outlines, entranceDelayMs, spawnLead, spawnGap, spawnSpeed, onImpact, onImpactsEnd, skipOffscreenFall, warmOnly, onWarm, clinkPattern, keepInWindow },
   );
 
   const onReadyRef = useRef(onReady);
