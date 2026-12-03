@@ -32,24 +32,28 @@ export const EXPERIENCE: ExperienceGroup[] = [
     label: "experience",
     entries: [
       {
-        company: "RRC Companies",
-        title: "APM Intern",
-        date: "May - Aug 2026",
-        logo: "/images/logos/rrc_companies_logo.jpg",
-        url: "https://rrccompanies.com/",
+        company: "Magic Hour AI (YC W24)",
+        title: "Product Designer",
+        date: "Present",
+        url: "https://magichour.ai/",
+      },
+      {
+        company: "Ontario Gov",
+        title: "UX Designer",
+        date: "Jan - Apr 2027",
+        url: "https://www.ontario.ca/",
+      },
+      {
+        company: "UW Flow",
+        title: "Designer",
+        date: "Present",
+        url: "https://uwflow.com/",
       },
     ],
   },
   {
     label: "community",
     entries: [
-      {
-        company: "Notion",
-        title: "Campus Leader",
-        date: "Sep 2026 – Present",
-        logo: "/images/logos/notion.webp",
-        url: "https://www.notion.so",
-      },
       {
         company: "UW Blueprint",
         title: "Product Designer",
@@ -58,17 +62,11 @@ export const EXPERIENCE: ExperienceGroup[] = [
         url: "https://uwblueprint.org/",
       },
       {
-        company: "UW Cube",
-        title: "Design Engineer",
-        date: "May – Aug 2026",
-        logo: "/images/logos/uwcube_logo.jpg",
-      },
-      {
-        company: "Technova",
-        title: "Product Designer",
-        date: "May – Aug 2026",
-        logo: "/images/logos/technova_logo.jpg",
-        url: "https://itstechnova.org/",
+        company: "Notion",
+        title: "Campus Leader",
+        date: "Sep 2026 – Present",
+        logo: "/images/logos/notion.webp",
+        url: "https://www.notion.so",
       },
     ],
   },

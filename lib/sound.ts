@@ -70,6 +70,30 @@ export function decode(url: string): Promise<AudioBuffer | null> {
     .catch(() => null);
 }
 
+/** The buffer without its quiet start: everything before the first sample
+ * louder than `threshold` of the peak, less `padMs` (so the attack isn't
+ * clipped), is cut, so the sound lands the moment it's played. */
+export function trimLeadingSilence(buffer: AudioBuffer, threshold = 0.01, padMs = 5): AudioBuffer {
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
+  let peak = 0;
+  for (const ch of channels) for (const v of ch) peak = Math.max(peak, Math.abs(v));
+  if (peak === 0) return buffer;
+  let first = buffer.length;
+  for (const ch of channels) {
+    for (let i = 0; i < first; i++) {
+      if (Math.abs(ch[i]) > threshold * peak) {
+        first = i;
+        break;
+      }
+    }
+  }
+  const start = Math.max(0, first - Math.round((padMs / 1000) * buffer.sampleRate));
+  if (start === 0) return buffer;
+  const out = new AudioBuffer({ length: buffer.length - start, sampleRate: buffer.sampleRate, numberOfChannels: buffer.numberOfChannels });
+  channels.forEach((ch, c) => out.copyToChannel(ch.subarray(start), c));
+  return out;
+}
+
 /** A buffer as a WAV blob URL, for the <audio> elements. */
 function wavUrl(buffer: AudioBuffer): string {
   const count = buffer.length;

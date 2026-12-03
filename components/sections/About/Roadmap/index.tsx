@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { gaegu, geist } from "@/lib/fonts";
+import ExperienceCard from "./ExperienceCard";
 import MapStage from "./MapStage";
 import Postcard from "./Postcard";
 import styles from "./Roadmap.module.css";
@@ -41,6 +42,8 @@ export default function Roadmap() {
         <BackHome />
         <main className={styles.scene}>
           <div className={styles.stampSpot}>
+            {/* First, so the open photo's dark covers it. */}
+            <ExperienceCard />
             <Postcard />
           </div>
           <MapStage />

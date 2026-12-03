@@ -46,7 +46,8 @@
   flex: none;
   width: var(--stamp-w);
   margin-right: calc(var(--stamp-w) * -0.16);
-  transform: translateY(-6%);
+  /* Up a little, so the experience card fits under it. */
+  transform: translateY(-30%);
 }
 
 /* Back home: the case studies' hand-drawn ←, top left at the page's
@@ -90,7 +91,7 @@
  * of it. Slanted a touch. */
 .hint {
   position: absolute;
-  top: 74%;
+  top: 58%;
   right: calc(100% + 34px);
   display: flex;
   flex-direction: column;
@@ -99,6 +100,16 @@
   pointer-events: none;
   transform: rotate(-4deg);
   transform-origin: 100% 0;
+}
+
+/* Hidden while the card is open (it could show over the open card on
+ * phones). */
+.hint {
+  transition: opacity 150ms ease-out;
+}
+
+.hint[data-hidden] {
+  opacity: 0;
 }
 
 /* The arrow sets off from the middle of the words. */
@@ -120,6 +131,92 @@
 }
 
 
+/* ---------- the experience card ---------- */
+
+/* A little paper note taped under the photo (Amy's sketch, 2026-12-03):
+ * the stamp's cream paper, a thin pen edge, 6px corners and the stamp's
+ * faint shadow, turned a touch the other way to the photo, its top tucked
+ * under the photo's bottom and its left over the map's edge. Geist: group
+ * headings 14px medium (like the home sidebar's), rows 14px light. */
+.expCard {
+  position: absolute;
+  /* Everything in it scales with the photo (Amy, 2026-12-03), so the two
+   * keep the same proportions at any window size: 1 unit is 1px at the
+   * 250px photo (1536x696). */
+  --exp-u: calc(var(--stamp-w) * 0.004);
+  /* Just touching the photo's bottom (Amy, 2026-12-03). */
+  top: calc(100% - var(--exp-u) * 2);
+  /* Mostly off the map (Amy, 2026-12-03): a little out past the photo's
+   * left edge. */
+  left: -27%;
+  width: calc(var(--exp-u) * 370);
+  padding: calc(var(--exp-u) * 18) calc(var(--exp-u) * 28) calc(var(--exp-u) * 16);
+  /* Square corners (Amy, 2026-12-03). */
+  border-radius: 0;
+  /* Cream paper with a light, natural grain (Amy's texture, washed back
+   * with the stamp's cream so it's subtle; 2026-12-03). No edge line, a
+   * soft shadow instead. */
+  background:
+    linear-gradient(rgba(251, 250, 247, 0.7), rgba(251, 250, 247, 0.7)),
+    #f6f3ec url("/images/about/paper-texture.webp") center / cover;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 6px 18px rgba(0, 0, 0, 0.1);
+  transform: rotate(1deg);
+  font-size: calc(var(--exp-u) * 14);
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -0.6px;
+  color: #000;
+}
+
+/* A strip of masking tape across its top right corner. */
+.expTape {
+  position: absolute;
+  top: calc(var(--exp-u) * -10);
+  right: calc(var(--exp-u) * -14);
+  width: calc(var(--exp-u) * 58);
+  height: calc(var(--exp-u) * 20);
+  transform: rotate(32deg);
+  background: rgba(236, 228, 208, 0.82);
+  pointer-events: none;
+  clip-path: polygon(
+    0% 0%, 3% 18%, 0% 36%, 3% 54%, 0% 72%, 3% 90%, 0% 100%,
+    100% 100%, 97% 82%, 100% 64%, 97% 46%, 100% 28%, 97% 10%, 100% 0%
+  );
+}
+
+/* Its links: plain black, no underline; the site's foil hover. */
+.expLink {
+  color: #000;
+  text-decoration: none;
+}
+
+.expGroup + .expGroup {
+  margin-top: calc(var(--exp-u) * 12);
+}
+
+.expHeading {
+  margin: 0 0 calc(var(--exp-u) * 4);
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1.45;
+  text-transform: capitalize;
+}
+
+.expRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.expRow + .expRow {
+  margin-top: calc(var(--exp-u) * 2);
+}
+
+/* A company name never breaks across lines. */
+.expCompany {
+  white-space: nowrap;
+}
+
 /* ---------- the photo ---------- */
 
 /* The stamp sits on its tape; turned over, it lifts off and comes to the
@@ -134,7 +231,6 @@
   pointer-events: none;
   width: 100%;
   padding-top: 12px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.07));
 }
 
 /* The page behind the turned-over stamp, darkened. It's inside the
@@ -142,7 +238,9 @@
  * side instead of being fixed. */
 .flipScrim {
   position: absolute;
-  inset: -300vmax;
+  /* Enough to cover the window from wherever the stamp sits (it was
+   * -300vmax, a huge layer to fade). */
+  inset: -100vmax;
   z-index: 0;
   background: #000;
   opacity: 0;
@@ -198,10 +296,35 @@
   pointer-events: none;
 }
 
-/* Open and still: laid flat (Postcard.tsx), a plain 2D move-and-grow with
- * the back face on, so its text is drawn sharp at its real size. */
+/* While it moves (neither laid flat nor at rest): one fixed drawing,
+ * moved, turned and grown by the compositor, instead of the browser
+ * redrawing the photo and the blurb at every new size, frame by frame,
+ * which made the flip stutter (2026-12-03). It's laid out sharp again the
+ * moment it's still. */
+.postcardWrap:not([data-rest]):not([data-flat]) .postcard {
+  will-change: transform;
+}
+
+/* Open and still: laid flat (Postcard.tsx): really laid out at the open
+ * width and moved there by whole pixels, with no scale or 3D anywhere, so
+ * its text is drawn sharp at its real size. */
 .postcardWrap[data-flat] .postcard {
-  transform: translate(var(--flat-x), var(--flat-y)) scale(var(--flat-s)) !important;
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: var(--flat-w);
+  transform: translate(var(--flat-dx), var(--flat-dy)) !important;
+  transform-style: flat;
+}
+
+.postcardWrap[data-flat] .backBox {
+  transform: none !important;
+}
+
+.postcardWrap[data-flat] .stampFace,
+.postcardWrap[data-rest] .stampFace {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
 }
 
 /* Closed and still: laid flat too (Postcard.tsx), only its tilt, so the
@@ -245,6 +368,11 @@
 
 .stampPaper {
   fill: #fbfaf7;
+  /* The stamp's shadow, following its perforated edge. On the paper inside
+   * each face (2026-12-03: it was a filter on the whole wrap, redrawn every
+   * frame of the flip, which made it stutter), so it turns with the card
+   * and costs nothing while it moves. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.07));
 }
 
 .stampFrame {
@@ -280,9 +408,28 @@
 
 .backText a {
   color: #000;
-  text-decoration: underline;
-  text-decoration-thickness: 0.6px;
-  text-underline-offset: 3px;
+  text-decoration: none;
+}
+
+/* Its links (2026-12-03, no underline): already filled with the foil
+ * cloud, like the home sidebar's caption names (Sidebar.module.css
+ * .captionFill): the cloud at 300% so each shows its own patch
+ * (--caption-start: warm, pink, blue), with the grain, clipped to the
+ * letters; the foil hover's blob shows the far side of the cloud. */
+.blurbFill {
+  color: transparent;
+  background: var(--foil-grain), var(--foil-cloud);
+  background-size: 96px 96px, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%;
+  background-position: 0 0, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.blurbLink [data-foil] {
+  background-image: var(--foil-grain), var(--foil-cloud);
+  background-size: 96px 96px, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%;
+  background-position: 0 0, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%;
+  background-repeat: repeat, no-repeat;
 }
 
 .backHeading {
@@ -406,8 +553,9 @@
   top: 3%;
   right: 2%;
   z-index: 4;
-  width: calc(var(--stamp-w) * 0.3);
-  height: 22px;
+  /* A bit bigger than the stamp's tape (2026-12-03). */
+  width: calc(var(--stamp-w) * 0.42);
+  height: 28px;
   transform: translate(50%, -50%) rotate(38deg);
   pointer-events: none;
 }
@@ -476,7 +624,8 @@
   right: 0;
   margin: 0;
   font-family: var(--font-geist), system-ui, sans-serif;
-  font-weight: 500;
+  /* Regular, not medium (2026-12-03: 500 read too bold). */
+  font-weight: 400;
   font-size: 18px;
   line-height: 1.2;
   letter-spacing: -0.6px;
@@ -724,8 +873,9 @@
 
 @media (max-width: 767px) {
   .page {
-    --stamp-w: 168px;
-    --paper-w: calc(100vw - 40px);
+    /* A bigger photo, a smaller map (2026-12-03). */
+    --stamp-w: 190px;
+    --paper-w: calc(100vw - 56px);
   }
 
   .frame {
@@ -733,32 +883,82 @@
     padding: 48px 16px;
   }
 
+  /* A loose diagonal stack (Amy's sketch, 2026-12-03): the photo top left,
+   * the map below it set in to the right, the photo's bottom corner just
+   * overlapping the paper's top left. Not the full width. */
   .scene {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    width: 100%;
   }
 
   .stampSpot {
-    margin: 0 0 -28px 8px;
+    align-self: flex-start;
+    /* The experience card beside it runs down past the photo; the map
+     * starts just above the card's bottom, so the card overlaps it a
+     * little. */
+    margin: 0 0 40px;
     transform: none;
   }
 
-  /* Centred in the paper's top right: the photo overlaps its top left. */
-  .title {
-    top: -4px;
-    left: 44%;
-    font-size: 18px;
+  .paper {
+    align-self: flex-end;
   }
 
-  /* Off the stamp's right (there's no room to its left), the arrow
-   * mirrored to point left at it. */
-  .hint {
-    top: 34%;
+  /* Under the photo, just touching it, like desktop (Amy, 2026-12-03),
+   * sized to the photo in the desktop's proportions. In the flow here
+   * (after the photo), so the map starts below it instead of under it. */
+  .stampSpot {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .expCard {
+    position: relative;
+    order: 1;
+    top: auto;
+    left: 8%;
+    margin-top: calc(var(--exp-u) * -2);
+    width: min(calc(var(--exp-u) * 370), calc(100vw - 32px - var(--stamp-w) * 0.08));
+  }
+
+  /* Wide enough: beside the photo instead, 12px right of it, from 45%
+   * down (Amy's sketch, 2026-12-03); the map below them both. */
+  @media (min-width: 480px) {
+    .expCard {
+      left: auto;
+      /* Tucked 24px behind the photo, its left padding 24px more so the
+       * text clears it. */
+      margin: calc(var(--stamp-w) * 330 / 260 * -0.55) 0 0 calc(100% - 24px);
+      padding-left: calc(var(--exp-u) * 28 + 24px);
+      width: min(calc(var(--exp-u) * 370 + 24px), calc(100vw - 32px - var(--stamp-w) + 24px));
+    }
+  }
+
+  /* Bottom left of the paper: the photo covers its top left, and the
+   * map's islands its top right. */
+  .title {
+    top: auto;
+    bottom: 3%;
+    left: 6%;
     right: auto;
-    left: calc(100% + 30px);
+    font-size: 16px;
+    text-align: left;
+  }
+
+  /* Off the stamp's right, smaller to fit beside it, the arrow mirrored to
+   * point left at it. */
+  .hint {
+    top: 1%;
+    right: auto;
+    left: calc(100% + 12px);
     align-items: flex-start;
     transform: rotate(4deg);
     transform-origin: 0 0;
+  }
+
+  .hintText {
+    font-size: 14px;
   }
 
   /* Kept inside the screen's edge. */
@@ -767,7 +967,9 @@
   }
 
   .hintArrow {
-    margin-left: calc(50% - 44px);
+    margin-left: 0;
+    width: 36px;
+    height: 19px;
     transform: scaleX(-1);
   }
 

@@ -24,7 +24,8 @@ const loadClick = () => (clickSound ??= decode(SRC).then((b) => (b ? makeSound(b
  * moment the button is pressed, not when it's released) so it lands with
  * the press even when the click opens a new page. Browsers block sound until
  * the visitor has clicked, tapped or pressed a key; the engine handles that.
- * Disabled buttons are quiet.
+ * Disabled buttons are quiet, and so is anything inside [data-no-ui-sound]
+ * (it plays its own sound).
  */
 export default function UiSound() {
   useEffect(() => {
@@ -45,6 +46,8 @@ export default function UiSound() {
     const targetOf = (e: Event) => {
       const el = (e.target as Element | null)?.closest?.(TARGET) as HTMLElement | null;
       if (!el || el.matches(":disabled, [aria-disabled='true']")) return null;
+      // Things with their own sound (the About page's photo) opt out.
+      if (el.closest("[data-no-ui-sound]")) return null;
       return el;
     };
     // The press (mouse, pen or touch; main button only).

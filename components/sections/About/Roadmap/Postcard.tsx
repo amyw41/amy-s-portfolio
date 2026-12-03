@@ -14,9 +14,11 @@ import {
   ROADMAP_FLIP_PEEK_DEG,
   ROADMAP_FLIP_STIFFNESS,
   ROADMAP_FLIP_TAPE_S,
+  ROADMAP_PAPER_VOLUME,
   ROADMAP_SCRIM_OPACITY,
   ROADMAP_SCRIM_S,
 } from "@/lib/motion";
+import { decode, makeSound, play, trimLeadingSilence, type Sound } from "@/lib/sound";
 import styles from "./Roadmap.module.css";
 
 const copy = content.en.about;
@@ -100,17 +102,25 @@ const CLOSE_PATHS = [
 
 /** A link in the blurb, with the site's foil hover (components/ui/Foil):
  * the gradient revealed on the letters under the mouse. */
-function BlurbLink({ href, label, seed, open }: { href: string; label: string; seed: number; open: boolean }) {
+// Each blurb link's own patch of the foil cloud (its background-position
+// across a cloud 300% wide), like the home sidebar's caption names: warm,
+// pink, blue.
+const BLURB_CLOUD_START = [5, 58, 100];
+
+function BlurbLink({ href, label, seed, open, start }: { href: string; label: string; seed: number; open: boolean; start: number }) {
   const foil = useFoil(seed);
   return (
     <a
-      className={foilHostText}
+      className={`${styles.blurbLink} ${foilHostText}`}
+      style={{ "--caption-start": `${start}%`, "--caption-blob": `${start > 50 ? 0 : 100}%` } as CSSProperties}
       href={href}
       {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       tabIndex={open ? 0 : -1}
       {...foil.handlers}
     >
-      <FoilText foil={foil}>{label}</FoilText>
+      <FoilText foil={foil} baseClassName={styles.blurbFill}>
+        {label}
+      </FoilText>
     </a>
   );
 }
@@ -120,8 +130,28 @@ function BlurbLink({ href, label, seed, open }: { href: string; label: string; s
 function openWidth() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  return Math.min(440, vw - 32, ((vh - 48) * STAMP_W) / STAMP_H);
+  // Whole pixels, so the open card's text lands on the pixel grid.
+  return Math.floor(Math.min(440, vw - 32, ((vh - 48) * STAMP_W) / STAMP_H));
 }
+
+// The paper sound (floraphonic "paper collect", Amy's pick, 2026-12-03),
+// played when the photo is turned over and when it's turned back, in place
+// of the site's button click. Made once per visit.
+const PAPER_SRC = "/sounds/paper-collect.mp3";
+let paperSound: Promise<Sound | null> | null = null;
+// The file opens with about 0.12s of near-silence (Amy, 2026-12-03: it
+// sounded late), cut off here so it lands with the click.
+const loadPaper = () => (paperSound ??= decode(PAPER_SRC).then((b) => (b ? makeSound(trimLeadingSilence(b), 3) : null)));
+
+// When a move counts as done: once it's still to the eye (within a pixel,
+// half a degree, a few thousandths of its size, and barely moving), not
+// the spring's last invisible creep, so the card is laid flat and sharp
+// sooner (2026-12-03: it took about a second). The rest is snapped.
+const SETTLE = {
+  px: { restDelta: 1, restSpeed: 12 },
+  angle: { restDelta: 0.5, restSpeed: 8 },
+  scale: { restDelta: 0.004, restSpeed: 0.06 },
+};
 
 // Moving more than this many px is a drag, not a click.
 const DRAG_SLOP = 4;
@@ -156,25 +186,58 @@ export default function Postcard() {
   // in the same frame as framer's own transform; unflat() puts the 3D
   // turn back before the card moves again.
   const flatRef = useRef(false);
+  // The paper sound, once it's loaded.
+  const paper = useRef<Sound | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadPaper().then((snd) => {
+      if (live) paper.current = snd;
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
   // The closed stamp's width, and the open card's (px), once measured.
   const [size, setSize] = useState<{ closed: number; open: number } | null>(null);
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  // Flat means laid out for real at the open size (2026-12-03: a scaled-up
+  // drawing still read blurry, especially on phones): the card is given
+  // its open width and moved there with a whole-pixel translate, and the
+  // back's box drops its scale, so the text is drawn at its real size, on
+  // the pixel grid, with no scaling at all. The wrap keeps its height so
+  // nothing around it moves.
   const flatten = () => {
     const wrap = wrapRef.current;
-    if (!wrap) return;
-    wrap.style.setProperty("--flat-x", `${x.get()}px`);
-    wrap.style.setProperty("--flat-y", `${y.get()}px`);
-    wrap.style.setProperty("--flat-s", `${scale.get()}`);
+    const card = cardRef.current;
+    if (!wrap || !card || flatRef.current) return;
+    const cw = card.offsetWidth;
+    const ch = card.offsetHeight;
+    const s = scale.get();
+    const w = Math.round(cw * s);
+    wrap.style.height = `${wrap.offsetHeight}px`;
+    wrap.style.setProperty("--flat-w", `${w}px`);
+    // Land on whole screen pixels: the wrap itself can sit a fraction of a
+    // pixel off the grid (it's centred and nudged), so take that off too.
+    const box = wrap.getBoundingClientRect();
+    const fx = box.left - Math.round(box.left);
+    const fy = box.top - Math.round(box.top);
+    wrap.style.setProperty("--flat-dx", `${Math.round(x.get() + (cw - cw * s) / 2) - fx}px`);
+    wrap.style.setProperty("--flat-dy", `${Math.round(y.get() + (ch - ch * s) / 2) - fy}px`);
     wrap.dataset.flat = "";
     flatRef.current = true;
   };
   const unflat = () => {
     if (!flatRef.current) return;
-    delete wrapRef.current?.dataset.flat;
+    const wrap = wrapRef.current;
+    if (wrap) {
+      delete wrap.dataset.flat;
+      wrap.style.height = "";
+    }
     flatRef.current = false;
   };
 
@@ -232,7 +295,10 @@ export default function Postcard() {
     x.set(t.x);
     y.set(t.y);
     scale.set(t.scale);
-    if (flatRef.current) flatten();
+    if (flatRef.current) {
+      unflat();
+      flatten();
+    }
     // Only on a resize; the open itself animates there.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size]);
@@ -246,10 +312,18 @@ export default function Postcard() {
       if (!t) return;
       unflat();
       setOpen(next);
+      // Silent with reduced motion, like the jar's clink.
+      if (!reduced && paper.current) play(paper.current, ROADMAP_PAPER_VOLUME);
       const run = ++flipRun.current;
       if (next) setTaped(false);
       const settled = () => {
         if (run !== flipRun.current) return;
+        // Counted as done once it's visibly still (SETTLE below); snap the
+        // last fraction so it sits exactly in place.
+        x.set(t.x);
+        y.set(t.y);
+        scale.set(t.scale);
+        rotate.set(next ? 0 : REST_DEG);
         if (next) flatten();
         else setTaped(true);
       };
@@ -274,7 +348,7 @@ export default function Postcard() {
       // mouse, so the tape doesn't wait on it.
       animate(rotateY, target, {
         ...spring,
-        restDelta: 0.5,
+        ...SETTLE.angle,
         onComplete: () => {
           if (!next && run === flipRun.current) rotateY.set(0);
         },
@@ -283,10 +357,10 @@ export default function Postcard() {
       // shrunk and tilted back (each counted as done once it's visibly still,
       // half a pixel or degree).
       Promise.all([
-        animate(x, t.x, { ...spring, restDelta: 0.5 }),
-        animate(y, t.y, { ...spring, restDelta: 0.5 }),
-        animate(scale, t.scale, { ...spring, restDelta: 0.002 }),
-        animate(rotate, next ? 0 : REST_DEG, { ...spring, restDelta: 0.1 }),
+        animate(x, t.x, { ...spring, ...SETTLE.px }),
+        animate(y, t.y, { ...spring, ...SETTLE.px }),
+        animate(scale, t.scale, { ...spring, ...SETTLE.scale }),
+        animate(rotate, next ? 0 : REST_DEG, { ...spring, ...SETTLE.angle }),
       ]).then(settled);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -338,9 +412,9 @@ export default function Postcard() {
         !drag.current?.moved &&
         values.every((v) => !v.isAnimating()) &&
         Math.abs(rotateY.get()) < 0.01 &&
-        Math.abs(x.get()) < 0.5 &&
-        Math.abs(y.get()) < 0.5 &&
-        Math.abs(scale.get() - 1) < 0.002;
+        Math.abs(x.get()) < 0.01 &&
+        Math.abs(y.get()) < 0.01 &&
+        Math.abs(scale.get() - 1) < 0.0001;
       if (still) wrap.dataset.rest = "";
       else unrest();
     };
@@ -362,9 +436,19 @@ export default function Postcard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // Where a drag can start (2026-12-03): on the closed stamp; once it's
+  // open, only off it (on the dark), so dragging on the open card selects
+  // or scrolls its text and never moves it.
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("a, [data-close]")) return;
+    const onScrim = e.currentTarget.dataset.scrim !== undefined;
+    if (open !== onScrim) return;
     drag.current = { id: e.pointerId, x0: e.clientX, r0: rotateY.get(), moved: false };
+    // Get it ready to turn while the finger or button is still down (it
+    // looks the same): the browser's first 3D drawing of the card then
+    // happens during the press, not as the flip starts, which made the
+    // first frame of the turn stutter (2026-12-03).
+    if (!open) delete wrapRef.current?.dataset.rest;
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -388,25 +472,44 @@ export default function Postcard() {
     if (!d.moved) {
       // A click on the front turns it over (the front's button handles
       // keyboard). Once it's open, clicking the card does nothing: only
-      // clicking off it, the ×, or Esc closes it (Amy, 2026-12-02).
+      // clicking off it (the dark), the ×, or Esc closes it (Amy,
+      // 2026-12-02).
       if (!open) flipTo(true);
+      else if (e.currentTarget.dataset.scrim !== undefined) {
+        flipTo(false);
+        frontRef.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+      }
       return;
     }
     const turned = rotateY.get() - d.r0;
     const dir = turned >= 0 ? 1 : -1;
-    if (Math.abs(turned) > 90) {
+    // Open, a drag (on the dark) only turns it a little and lets it go
+    // back: it never closes it; only a plain click off it does (Amy,
+    // 2026-12-03).
+    if (Math.abs(turned) > 90 && !open) {
       flipTo(!open, dir);
     } else {
       // Not far enough: spring back to the face it was on (counted as done,
       // so the stamp can lay flat, once it's visibly still).
-      animate(rotateY, d.r0, { ...spring, restDelta: 0.1 });
+      // Open, lay it flat again once it's back, or the blurb stays a
+      // blurry 3D drawing (2026-12-03).
+      const wasOpen = open;
+      animate(rotateY, d.r0, {
+        ...spring,
+        ...SETTLE.angle,
+        onComplete: () => {
+          rotateY.set(d.r0);
+          if (wasOpen) flatten();
+        },
+      });
     }
   };
 
   // Hovered (mouse), the closed stamp peeks round.
   const peek = (on: boolean) => {
     if (open || reduced || drag.current?.moved) return;
-    animate(rotateY, on ? -ROADMAP_FLIP_PEEK_DEG : 0, { ...spring, restDelta: 0.1 });
+    const to = on ? -ROADMAP_FLIP_PEEK_DEG : 0;
+    animate(rotateY, to, { ...spring, ...SETTLE.angle, onComplete: () => rotateY.set(to) });
   };
 
   // The back, laid out at the open size and scaled down to the stamp.
@@ -419,7 +522,7 @@ export default function Postcard() {
     <>
       {/* "click to learn about me!", with an arrow to the stamp: the way in
        * to the blurb on its back. (The dark covers it while it's open.) */}
-      <div className={styles.hint} aria-hidden="true">
+      <div className={styles.hint} data-hidden={open || undefined} aria-hidden="true">
         <svg className={styles.hintArrow} width={HINT_W} height={HINT_H} viewBox={`0 0 ${HINT_W} ${HINT_H}`} fill="none">
           {HINT_PATHS.map((d, i) => (
             <path key={i} d={d} stroke="currentColor" strokeWidth={LINE_STROKE_WIDTH} strokeLinecap="round" />
@@ -439,18 +542,24 @@ export default function Postcard() {
         animate={{ opacity: open ? ROADMAP_SCRIM_OPACITY : 0 }}
         transition={{ duration: ROADMAP_SCRIM_S, ease: open ? EASE_OUT : EASE_IN }}
         style={{ pointerEvents: open ? "auto" : "none" }}
-        onClick={() => {
-          flipTo(false);
-          frontRef.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-        }}
+        // Clicking the dark closes the card; dragging on it turns the card
+        // (the same drag as on the closed stamp).
+        data-scrim
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (drag.current = null)}
       />
       <div
         ref={wrapRef}
         className={styles.postcardWrap}
+        // Its own paper sound instead of the site's button click.
+        data-no-ui-sound
         data-open={open || undefined}
         style={{ "--rest-deg": `${REST_DEG}deg` } as CSSProperties}
       >
         <motion.div
+          ref={cardRef}
           className={styles.postcard}
           style={{ x, y, scale, rotate, rotateY, opacity, transformPerspective: 1600 }}
           onPointerDown={onPointerDown}
@@ -520,11 +629,11 @@ export default function Postcard() {
                 </p>
                 <p>
                   {copy.paragraphs.contact.before}
-                  <BlurbLink href={links.linkedin.href} label="LinkedIn" seed={661} open={open} />
+                  <BlurbLink href={links.linkedin.href} label="LinkedIn" seed={661} open={open} start={BLURB_CLOUD_START[0]} />
                   {copy.paragraphs.contact.betweenLinkedinAndX}
-                  <BlurbLink href={links.twitter.href} label="X/Twitter" seed={662} open={open} />
+                  <BlurbLink href={links.twitter.href} label="X/Twitter" seed={662} open={open} start={BLURB_CLOUD_START[1]} />
                   {copy.paragraphs.contact.betweenXAndEmail}
-                  <BlurbLink href={links.email.href} label="email" seed={663} open={open} />
+                  <BlurbLink href={links.email.href} label="email" seed={663} open={open} start={BLURB_CLOUD_START[2]} />
                   {copy.paragraphs.contact.after}
                 </p>
               </div>

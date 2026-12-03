@@ -428,6 +428,9 @@ export const ROADMAP_FLIP_DRAG_DEG_PER_PX = 0.6;
 export const ROADMAP_FLIP_PEEK_DEG = 14;
 export const ROADMAP_FLIP_TAPE_S = 0.15;
 export const ROADMAP_FLIP_FADE_S = 0.15;
+// The paper sound as the photo turns over or back (Postcard.tsx), at this
+// volume (0-1).
+export const ROADMAP_PAPER_VOLUME = 0.6;
 // CyberSea's demo switches (case-studies/cybersea/ModelSwitch.tsx): the
 // knob slides across over MESH_TOGGLE_MS, strong ease-out. Reduced motion:
 // it jumps.
