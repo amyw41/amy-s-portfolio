@@ -28,8 +28,8 @@ export default function FooterStrip({
   minimal = false,
   ref,
 }: {
-  /** Just the carousel and the credit: no links, no "back to top" (home's
-   * phone and tablet layout, Amy 2026-12-02). */
+  /** No "back to top" (home's phone and tablet layout, Amy 2026-12-02);
+   * the links stay (top left, Amy 2026-12-03). */
   minimal?: boolean;
   /** Off where the page has its own "back to top" (the case studies' floating
    * one, components/ui/BackToTop). */
@@ -47,13 +47,11 @@ export default function FooterStrip({
     });
   return (
     <footer ref={ref} className={`${gaegu.variable} ${styles.strip} ${className}`}>
-      {!minimal && (
       <nav className={styles.links} aria-label={content.en.sidebar.social.label}>
         {LINKS.map((link, i) => (
           <FooterLink key={link.href} href={link.href} label={link.label} seed={40 + i} />
         ))}
       </nav>
-      )}
       {showBackToTop && !minimal && (
       <div className={styles.backToTop}>
         <ScrollHint

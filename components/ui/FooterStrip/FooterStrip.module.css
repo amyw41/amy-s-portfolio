@@ -202,8 +202,8 @@ button.backToTopHint:focus-visible {
   }
 }
 
-/* On a phone it stacks, centred: the carousel, the links, back to top, the
- * credit. */
+/* On a phone it stacks: the links in the top left corner (Amy,
+ * 2026-12-03), then the carousel and the credit, centred. */
 @media (max-width: 767px) {
   .strip {
     grid-template-columns: 1fr;
@@ -220,7 +220,12 @@ button.backToTopHint:focus-visible {
     order: -1;
   }
 
-  .links,
+  .links {
+    grid-area: auto;
+    order: -2;
+    justify-self: start;
+  }
+
   .backToTop,
   .credit {
     grid-area: auto;
@@ -228,9 +233,7 @@ button.backToTopHint:focus-visible {
     align-items: center;
   }
 
-  /* Phones (Amy, 2026-12-02): just the carousel and the credit, no links
-   * and no "back to top". */
-  .links,
+  /* Phones (Amy, 2026-12-02): no "back to top". */
   .backToTop:not(.dock) {
     display: none;
   }
