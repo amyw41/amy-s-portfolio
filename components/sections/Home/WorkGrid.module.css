@@ -265,6 +265,12 @@
     overflow: visible;
   }
 
+  /* One column at every width of the phone / tablet layout (Amy,
+   * 2026-12-03: two across at tablet width read cramped). */
+  .stacked .equalGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .heading {
     font-size: 22px;
   }
