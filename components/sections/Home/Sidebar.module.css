@@ -336,14 +336,15 @@
     margin-left: 13px;
   }
 
-  /* Projects and More side by side (Amy, 2026-12-03): two equal columns,
-   * tops lined up, so the short lists don't stack down the page. */
+  /* Projects and More side by side (Amy, 2026-12-03), tops lined up, so
+   * the short lists don't stack down the page; each column as wide as its
+   * longest name, 48px apart (Amy: closer than half the width each). */
   .menu {
-    align-self: stretch;
+    align-self: flex-start;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto auto;
     align-items: start;
-    column-gap: var(--group-gap);
+    column-gap: 48px;
   }
 
   .caption {
