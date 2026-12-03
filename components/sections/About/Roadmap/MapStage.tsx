@@ -223,7 +223,7 @@ export default function MapStage() {
   const maskId = useId().replace(/:/g, "");
   // On the client (where <body> exists to portal the popup into).
   const isClient = useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => true,
     () => false,
   );
@@ -289,7 +289,7 @@ export default function MapStage() {
       <span className={styles.mapTape} aria-hidden="true" />
       <div className={styles.mapBox}>
         {/* The title, on the paper, centred at the top (Amy, 2026-12-02). */}
-        <h1 className={styles.title}>{"Amy's Life Map"}</h1>
+        <h1 className={styles.title}>{"Where I've been"}</h1>
         {/* The map drawing: Amy's own image, or the placeholder. */}
         {ROADMAP_MAP ? (
           // eslint-disable-next-line @next/next/no-img-element
