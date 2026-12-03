@@ -223,9 +223,10 @@
 .caption {
   display: flex;
   align-items: baseline;
-  /* Name · year together on the left (2026-11-27: the year used to sit at
-   * the far right, which left the short caption looking stretched). */
-  gap: 6px;
+  /* Name and year together on the left (2026-11-27: the year used to sit at
+   * the far right, which left the short caption looking stretched), 8px
+   * apart with no dot between (Amy, 2026-12-03). */
+  gap: 8px;
   font-size: 14px;
   line-height: 1.45;
 }
