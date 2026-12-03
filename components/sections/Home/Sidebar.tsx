@@ -318,11 +318,11 @@ function CaseStudyRow({
 }
 
 /** Where each caption name's cloud starts (% across, as the footer credit's
- * background-position), so the three show different parts of it. All on the
- * raspberry / pink / blue side (Amy, 2026-12-03: less of the peach and lilac
- * mix). Indexed by the caption's parts, so Magic Hour is 100, UW Flow 75,
- * UW Blueprint 88. */
-const CAPTION_CLOUD_START = [75, 100, 88];
+ * background-position, of a cloud 300% wide), so each shows its own colours
+ * (Amy, 2026-12-03: make the three look more different). Indexed by the
+ * caption's parts: UW Flow 5 (warm: gold into coral), Magic Hour 58
+ * (raspberry into pink), UW Blueprint 100 (lilac into blue). */
+const CAPTION_CLOUD_START = [5, 58, 100];
 
 /** A company in the sidebar's caption: a link (new tab) filled with the
  * foil cloud like the footer credit (components/ui/FooterStrip/

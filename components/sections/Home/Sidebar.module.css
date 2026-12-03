@@ -95,16 +95,18 @@
 }
 
 /* Its company names (Amy, 2026-12-02): links in the footer credit's style
- * (FooterStrip.module.css .credit): the foil cloud at 200% 200%, clipped to
- * the letters (.captionFill, the text under the foil hover's copy). Each
- * name shows its own patch (--caption-start, Sidebar.tsx), so they differ. Same weight as the rest of
+ * (FooterStrip.module.css .credit): the foil cloud at 300% 300% (so each
+ * name shows only a third of it; Amy, 2026-12-03: make the three look more
+ * different), clipped to the letters (.captionFill, the text under the foil
+ * hover's copy). Each name shows its own patch (--caption-start,
+ * Sidebar.tsx): one warm, one pink, one blue. Same weight as the rest of
  * the caption (Amy: not thicker). */
 .captionFill {
   color: transparent;
   /* The cloud (7 layers) with the grain on top (app/globals.css); sizes
    * and positions are listed per layer, grain first. */
   background: var(--foil-grain), var(--foil-cloud);
-  background-size: 96px 96px, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%;
+  background-size: 96px 96px, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%;
   background-position: 0 0, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%, var(--caption-start, 0%) 50%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -118,7 +120,7 @@
   /* background-image, not the shorthand: the shorthand would reset
    * Foil's background-clip: text and fill the whole circle. */
   background-image: var(--foil-grain), var(--foil-cloud);
-  background-size: 96px 96px, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%, 200% 200%;
+  background-size: 96px 96px, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%, 300% 300%;
   background-position: 0 0, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%, var(--caption-blob, 0%) 50%;
   background-repeat: repeat, no-repeat;
 }
