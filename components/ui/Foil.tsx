@@ -169,12 +169,22 @@ export function FoilGlow({ foil }: { foil: ReturnType<typeof useFoil> }) {
  * plain text fades out as the copy fades in, so the two never show at once
  * (no fringe of the plain colour round the gradient letters). Goes inside a
  * foilHostText element; renders the text, so the host doesn't. */
-export function FoilText({ foil, children }: { foil: ReturnType<typeof useFoil>; children: string }) {
+export function FoilText({
+  foil,
+  children,
+  baseClassName,
+}: {
+  foil: ReturnType<typeof useFoil>;
+  children: string;
+  /** A look for the text under the gradient copy (e.g. its own fill). */
+  baseClassName?: string;
+}) {
+  const baseClass = [baseClassName, foil.active ? styles.base : null].filter(Boolean).join(" ") || undefined;
   return (
     <>
       {/* The plain text; masked (to fade under the circle) only while the
        * foil is in use. */}
-      <span className={foil.active ? styles.base : undefined} data-foil-base style={foil.style}>
+      <span className={baseClass} data-foil-base style={foil.style}>
         {children}
       </span>
       {foil.active && (
