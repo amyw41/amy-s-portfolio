@@ -321,10 +321,21 @@
     align-self: flex-start;
   }
 
+  /* 12px under the intro (Amy, 2026-12-03: they were touching). */
   .socialRow {
     align-self: flex-start;
-    margin-top: 0;
+    margin-top: 12px;
     margin-left: 13px;
+  }
+
+  /* Projects and More side by side (Amy, 2026-12-03): two equal columns,
+   * tops lined up, so the short lists don't stack down the page. */
+  .menu {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: var(--group-gap);
   }
 
   .caption {
