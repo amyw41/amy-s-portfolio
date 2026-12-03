@@ -5,7 +5,10 @@
  * to the page placing it. */
 .strip {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* minmax(0, 1fr): the side columns stay equal even when the credit is
+   * wider than one (narrow tablets), so the carousel stays centred (Amy,
+   * 2026-12-03). */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   height: 50dvh;
   padding: 24px var(--strip-pad-x, var(--stage-pad-x, 24px));
