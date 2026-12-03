@@ -4,6 +4,11 @@
  * window (min of vw and dvh), landing on the design values at 1536×696. */
 
 .page {
+  /* Washi tape: see-through soft pink with white polka dots. */
+  --washi: rgba(255, 196, 216, 0.78);
+  --washi-dot: rgba(255, 255, 255, 0.85);
+  /* Clear tape: a frosty, barely-grey haze (no tint). */
+  --clear-tape: rgba(232, 234, 236, 0.28);
   --pad-x: clamp(18px, 1.823vw, 28px);
   --pad-y: clamp(24px, 6.9dvh, 80px);
   /* 250px and 766px @1536×696. */
@@ -342,24 +347,63 @@
   );
 }
 
+/* The map's tape (2026-12-03): two strips crossed in an imperfect X, both
+ * with torn ends: underneath, frosty clear tape (a faint grey haze, a
+ * fine grain, crinkle highlights); on top, see-through pink washi tape with white
+ * polka dots. ::before is the bottom strip, ::after the top one. */
+.mapTape::before,
+.mapTape::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 100%;
+  clip-path: polygon(
+    0% 0%, 3% 18%, 0% 36%, 3% 54%, 0% 72%, 3% 90%, 0% 100%,
+    100% 100%, 97% 82%, 100% 64%, 97% 46%, 100% 28%, 97% 10%, 100% 0%
+  );
+}
+
+/* Not quite a neat X: the clear strip longer and steeper, the pink one
+ * shorter and flatter, crossing a little off centre. */
+.mapTape::before {
+  width: 100%;
+  transform: translate(-54%, -50%) rotate(-24deg);
+  background:
+    /* Crinkles: thin bright creases, each with a soft grey shade beside
+     * it, running across the tape at a slant. */
+    linear-gradient(100deg, transparent 22%, rgba(0, 0, 0, 0.07) 24%, rgba(255, 255, 255, 0.95) 25.5%, transparent 28%),
+    linear-gradient(80deg, transparent 58%, rgba(255, 255, 255, 0.9) 60%, rgba(0, 0, 0, 0.06) 62%, transparent 65%),
+    linear-gradient(110deg, transparent 78%, rgba(0, 0, 0, 0.05) 80%, rgba(255, 255, 255, 0.8) 81%, transparent 84%),
+    /* Its two long edges, a faint grey line each. */
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px calc(100% - 1px), rgba(0, 0, 0, 0.12) calc(100% - 1px)),
+    /* A fine grain, like the tape's matte surface. */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.47 0 0 0 0 0.5 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--clear-tape);
+}
+
+.mapTape::after {
+  width: 86%;
+  transform: translate(-44%, -42%) rotate(17deg);
+  background-color: var(--washi);
+  background-image: radial-gradient(circle, var(--washi-dot) 0 2px, transparent 2.6px);
+  background-size: 9px 9px;
+  background-position: 6px 4px;
+}
+
 /* ---------- the map, on torn paper ---------- */
 
-/* The map's tape: the stamp's tape (same strip, colour and torn ends, the
- * same width as the stamp's), across the paper's top right corner. */
+/* The map's tape: an X of clear and washi tape (below), the stamp's
+ * tape's size, across the paper's top right corner. */
 .mapTape {
   position: absolute;
   top: 3%;
   right: 2%;
   z-index: 4;
   width: calc(var(--stamp-w) * 0.3);
-  height: 24px;
+  height: 22px;
   transform: translate(50%, -50%) rotate(38deg);
-  background: rgba(236, 228, 208, 0.82);
   pointer-events: none;
-  clip-path: polygon(
-    0% 0%, 3% 18%, 0% 36%, 3% 54%, 0% 72%, 3% 90%, 0% 100%,
-    100% 100%, 97% 82%, 100% 64%, 97% 46%, 100% 28%, 97% 10%, 100% 0%
-  );
 }
 
 /* Turned a little against the stamp's tilt. */
