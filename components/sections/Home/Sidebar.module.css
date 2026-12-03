@@ -340,13 +340,18 @@
 
   /* Projects and More side by side (Amy, 2026-12-03), tops lined up, so
    * the short lists don't stack down the page; each column as wide as its
-   * longest name, 48px apart (Amy: closer than half the width each). */
+   * longest name, 80px apart (Amy, 2026-12-03: 48px was too close). Always
+   * as tall as with Projects open (its heading and three items), so closing
+   * a group never moves what's under the menu (Amy, 2026-12-03). Projects'
+   * column is a set width (just its longest name, "Spotify Guessr ↗"), not
+   * auto, so More doesn't slide left when Projects closes. */
   .menu {
     align-self: flex-start;
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: calc(var(--fs-body) * 7) auto;
     align-items: start;
-    column-gap: 48px;
+    column-gap: 80px;
+    min-height: calc(4 * var(--fs-body) * 1.45 + var(--heading-gap) + 2 * var(--item-gap));
   }
 
   .caption {
