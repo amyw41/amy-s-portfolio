@@ -26,6 +26,7 @@ const VIEWPORT_AMOUNT = 0.2;
 function ExperienceRow({ entry }: { entry: ExperienceEntry }) {
   const logoAndName = (
     <>
+      {entry.logo && (
       <div className={styles.logo}>
         <Image
           src={entry.logo}
@@ -36,6 +37,7 @@ function ExperienceRow({ entry }: { entry: ExperienceEntry }) {
           className={styles.logoImage}
         />
       </div>
+      )}
       <span className={styles.companyName}>{entry.company}</span>
     </>
   );

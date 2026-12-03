@@ -11,8 +11,8 @@ export type ExperienceEntry = {
   // differently enough (single month vs. a span) that a shared formatter
   // wouldn't save much.
   date: string;
-  // Path under /public/images/logos.
-  logo: string;
+  // Path under /public/images/logos (optional: the About card shows no logos).
+  logo?: string;
   // Optional — when set, the whole row becomes a link to the company's own
   // site (opens in a new tab) and shows a small hover/focus preview card
   // (see Experience.tsx's own CompanyPreview). Omitted entirely (not just
