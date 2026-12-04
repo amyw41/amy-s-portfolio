@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import FooterStrip from "@/components/ui/FooterStrip";
 import { gaegu, geist } from "@/lib/fonts";
 import ExperienceCard from "./ExperienceCard";
 import MapStage from "./MapStage";
@@ -33,7 +34,8 @@ function BackHome() {
  * The About page, "Amy's roadmap" (docs/rebrand/design-system.md "About
  * page"), after Amy's sketch: one scene in the middle of the window, her
  * photo taped on as a stamp, overlapping the map's paper, and the case
- * studies' ← back home in the top left. Like a canvas: no footer.
+ * studies' ← back home in the top left. Like a canvas: no footer, except on
+ * phones, where it's one scrolling column ending in the site's footer.
  */
 export default function Roadmap() {
   return (
@@ -48,6 +50,9 @@ export default function Roadmap() {
           </div>
           <MapStage />
         </main>
+      </div>
+      <div className={styles.footer}>
+        <FooterStrip minimal />
       </div>
     </div>
   );

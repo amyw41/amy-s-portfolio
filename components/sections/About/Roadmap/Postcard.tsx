@@ -24,8 +24,11 @@ import styles from "./Roadmap.module.css";
 const copy = content.en.about;
 const links = content.en.footer.links;
 
-// Its resting tilt, in degrees.
+// Its resting tilt, in degrees. Straight on phones (Amy, 2026-12-04: one
+// straight column there); Roadmap.module.css sets --rest-deg to match.
 const REST_DEG = -4;
+const PHONE = "(max-width: 767px)";
+const restDeg = () => (typeof window !== "undefined" && window.matchMedia(PHONE).matches ? 0 : REST_DEG);
 
 // The stamp's paper, drawn in a STAMP_W × STAMP_H box: a rectangle with
 // half-round perforation bites along every edge, HOLE_R across, evenly
@@ -245,6 +248,16 @@ export default function Postcard() {
   const y = useMotionValue(0);
   const scale = useMotionValue(1);
   const rotate = useMotionValue(REST_DEG);
+  // Straight at rest on phones, following the window across the breakpoint.
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE);
+    const sync = () => {
+      if (!wrapRef.current?.dataset.open) rotate.set(restDeg());
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [rotate]);
   const rotateY = useMotionValue(0);
   const opacity = useMotionValue(1);
 
@@ -323,7 +336,7 @@ export default function Postcard() {
         x.set(t.x);
         y.set(t.y);
         scale.set(t.scale);
-        rotate.set(next ? 0 : REST_DEG);
+        rotate.set(next ? 0 : restDeg());
         if (next) flatten();
         else setTaped(true);
       };
@@ -333,7 +346,7 @@ export default function Postcard() {
           x.set(t.x);
           y.set(t.y);
           scale.set(t.scale);
-          rotate.set(next ? 0 : REST_DEG);
+          rotate.set(next ? 0 : restDeg());
           rotateY.set(next ? 180 : 0);
           animate(opacity, 1, { duration: ROADMAP_FLIP_FADE_S, ease: EASE_OUT }).then(settled);
         });
@@ -360,7 +373,7 @@ export default function Postcard() {
         animate(x, t.x, { ...spring, ...SETTLE.px }),
         animate(y, t.y, { ...spring, ...SETTLE.px }),
         animate(scale, t.scale, { ...spring, ...SETTLE.scale }),
-        animate(rotate, next ? 0 : REST_DEG, { ...spring, ...SETTLE.angle }),
+        animate(rotate, next ? 0 : restDeg(), { ...spring, ...SETTLE.angle }),
       ]).then(settled);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

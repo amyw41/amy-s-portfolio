@@ -870,13 +870,20 @@
   background: #f4f4f4;
 }
 
+/* ---------- the footer: phones only (Amy, 2026-12-04) ---------- */
+
+.footer {
+  display: none;
+  --strip-pad-x: 16px;
+}
+
 /* ---------- phones ---------- */
 
 @media (max-width: 767px) {
   .page {
     /* A bigger photo, a smaller map (2026-12-03). */
     --stamp-w: 190px;
-    --paper-w: calc(100vw - 56px);
+    --paper-w: calc(100vw - 32px);
   }
 
   .frame {
@@ -884,56 +891,46 @@
     padding: 48px 16px;
   }
 
-  /* A loose diagonal stack (Amy's sketch, 2026-12-03): the photo top left,
-   * the map below it set in to the right, the photo's bottom corner just
-   * overlapping the paper's top left. Not the full width. */
+  /* One straight column (Amy, 2026-12-04): the photo, the experience card
+   * just under it, the map below, all centred and none of them tilted;
+   * then the footer. */
   .scene {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
     width: 100%;
   }
 
   .stampSpot {
-    align-self: flex-start;
-    /* The experience card beside it runs down past the photo; the map
-     * starts just above the card's bottom, so the card overlaps it a
-     * little. */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     margin: 0 0 40px;
     transform: none;
   }
 
+  .postcardWrap {
+    --rest-deg: 0deg !important;
+  }
+
+  /* Centred on the straight stamp's top edge. */
+  .tape {
+    left: 50%;
+  }
+
   .paper {
-    align-self: flex-end;
+    transform: none;
   }
 
-  /* Under the photo, just touching it, like desktop (Amy, 2026-12-03),
-   * sized to the photo in the desktop's proportions. In the flow here
-   * (after the photo), so the map starts below it instead of under it. */
-  .stampSpot {
-    display: flex;
-    flex-direction: column;
-  }
-
+  /* Under the photo, just touching it, sized to the photo in the
+   * desktop's proportions; in the flow, so the map starts below it. */
   .expCard {
     position: relative;
     order: 1;
     top: auto;
-    left: 8%;
+    left: auto;
     margin-top: calc(var(--exp-u) * -2);
-    width: min(calc(var(--exp-u) * 370), calc(100vw - 32px - var(--stamp-w) * 0.08));
-  }
-
-  /* Wide enough: beside the photo instead, 12px right of it, from 45%
-   * down (Amy's sketch, 2026-12-03); the map below them both. */
-  @media (min-width: 480px) {
-    .expCard {
-      left: auto;
-      /* Tucked 24px behind the photo, its left padding 24px more so the
-       * text clears it. */
-      margin: calc(var(--stamp-w) * 330 / 260 * -0.55) 0 0 calc(100% - 24px);
-      padding-left: calc(var(--exp-u) * 28 + 24px);
-      width: min(calc(var(--exp-u) * 370 + 24px), calc(100vw - 32px - var(--stamp-w) + 24px));
-    }
+    width: min(calc(var(--exp-u) * 370), calc(100vw - 32px));
+    transform: none;
   }
 
   /* Bottom left of the paper: the photo covers its top left, and the
@@ -954,8 +951,7 @@
     right: auto;
     left: calc(100% + 12px);
     align-items: flex-start;
-    transform: rotate(4deg);
-    transform-origin: 0 0;
+    transform: none;
   }
 
   .hintText {
@@ -976,7 +972,12 @@
 
 
   .frame {
+    min-height: 0;
     padding-top: 96px;
+  }
+
+  .footer {
+    display: block;
   }
 
   .pinCaption {
