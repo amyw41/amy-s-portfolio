@@ -310,9 +310,48 @@
    * the intro first. The sidebar's box steps aside (display: contents) so its parts
    * sit in the page's own column, after the jar (Home.module.css .stage,
    * order -1), 16px in from the sides. */
+  /* Phones (2026-12-05): roomier for a finger. The menu's rows 8px apart
+   * in 16px type (Amy: 24px apart was too much), the icons 24px apart,
+   * each with a hit area that fills the gap around it (::after below). */
   .sidebar {
     --section-gap: 24px;
+    --item-gap: 8px;
+    --heading-gap: 8px;
+    --fs-intro: 18px;
     display: contents;
+  }
+
+  .menu {
+    --fs-body: 16px;
+  }
+
+  /* Hit areas: invisible, wider than what's drawn. */
+  .socialIcon::after,
+  .heading::after,
+  .itemLink::after,
+  .captionLink::after {
+    content: "";
+    position: absolute;
+  }
+
+  .socialIcon::after {
+    inset: -8px;
+  }
+
+  .heading::after {
+    inset: -4px -8px;
+  }
+
+  .itemLink {
+    position: relative;
+  }
+
+  .itemLink::after {
+    inset: -4px 0;
+  }
+
+  .captionLink::after {
+    inset: -8px -4px;
   }
 
   /* A layer above the jar's stage, so items falling out of the jar pass
@@ -336,6 +375,7 @@
     align-self: flex-start;
     margin-top: 12px;
     margin-left: 13px;
+    gap: 16px;
   }
 
   /* Projects and More side by side (Amy, 2026-12-03), tops lined up, so

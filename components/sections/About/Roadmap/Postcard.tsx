@@ -9,9 +9,7 @@ import {
   EASE_IN,
   EASE_OUT,
   ROADMAP_FLIP_DAMPING,
-  ROADMAP_FLIP_DRAG_DEG_PER_PX,
   ROADMAP_FLIP_FADE_S,
-  ROADMAP_FLIP_PEEK_DEG,
   ROADMAP_FLIP_STIFFNESS,
   ROADMAP_FLIP_TAPE_S,
   ROADMAP_PAPER_VOLUME,
@@ -156,17 +154,13 @@ const SETTLE = {
   scale: { restDelta: 0.004, restSpeed: 0.06 },
 };
 
-// Moving more than this many px is a drag, not a click.
-const DRAG_SLOP = 4;
-
 /**
  * Amy's photo as a postage stamp (perforated cream paper, a thin frame line
  * inside), taped to the page. It's a card with Amy's blurb on its back:
  * clicking it peels it off the tape, turns it over and brings it to the
  * middle of the window over the darkened page, big enough to read.
- * Dragging it sideways turns it with the pointer (let go past halfway and
- * it flips). Clicking off it (the dark), the ×, or Esc turns it back and
- * puts it back on its tape. Hovered, it peeks round a little.
+ * Clicking anywhere off it (the dark), the ×, or Esc turns it back and
+ * puts it back on its tape. No dragging or hover peek (Amy, 2026-12-05).
  *
  * The back's text is laid out at the open size and scaled down to the
  * closed stamp, so once the card has grown to the open size it reads at
@@ -401,8 +395,10 @@ export default function Postcard() {
     };
   }, [open, flipTo]);
 
-  // Dragging: the card turns with the pointer.
-  const drag = useRef<{ id: number; x0: number; r0: number; moved: boolean } | null>(null);
+  // A press (no dragging or turning by hand since 2026-12-05, Amy): it
+  // opens on a click on the closed stamp, and closes on a click anywhere
+  // off the open card.
+  const press = useRef<number | null>(null);
 
   // Closed and still, the stamp lays itself flat too (Amy, 2026-12-02: the
   // photo stayed blurry for seconds after it was turned or peeked): just
@@ -422,7 +418,6 @@ export default function Postcard() {
       if (!wrap) return;
       const still =
         !openRef.current &&
-        !drag.current?.moved &&
         values.every((v) => !v.isAnimating()) &&
         Math.abs(rotateY.get()) < 0.01 &&
         Math.abs(x.get()) < 0.01 &&
@@ -439,8 +434,6 @@ export default function Postcard() {
     };
     checkRest();
     const offs = values.flatMap((v) => [v.on("animationStart", unrest), v.on("animationComplete", later)]);
-    // A drag sets the turn directly (no animation).
-    offs.push(rotateY.on("change", (v) => Math.abs(v) >= 0.01 && unrest()));
     return () => {
       cancelAnimationFrame(raf);
       offs.forEach((off) => off());
@@ -449,14 +442,13 @@ export default function Postcard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Where a drag can start (2026-12-03): on the closed stamp; once it's
-  // open, only off it (on the dark), so dragging on the open card selects
-  // or scrolls its text and never moves it.
+  // Where a press counts: on the closed stamp; once it's open, only off it
+  // (on the dark), so pressing on the open card selects or scrolls its text.
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("a, [data-close]")) return;
     const onScrim = e.currentTarget.dataset.scrim !== undefined;
     if (open !== onScrim) return;
-    drag.current = { id: e.pointerId, x0: e.clientX, r0: rotateY.get(), moved: false };
+    press.current = e.pointerId;
     // Get it ready to turn while the finger or button is still down (it
     // looks the same): the browser's first 3D drawing of the card then
     // happens during the press, not as the flip starts, which made the
@@ -464,65 +456,18 @@ export default function Postcard() {
     if (!open) delete wrapRef.current?.dataset.rest;
   };
 
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId || reduced) return;
-    const dx = e.clientX - d.x0;
-    if (!d.moved && Math.abs(dx) < DRAG_SLOP) return;
-    if (!d.moved) {
-      d.moved = true;
-      unflat();
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
-    rotateY.stop();
-    rotateY.set(d.r0 + dx * ROADMAP_FLIP_DRAG_DEG_PER_PX);
-  };
-
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d || d.id !== e.pointerId) return;
-    if (!d.moved) {
-      // A click on the front turns it over (the front's button handles
-      // keyboard). Once it's open, clicking the card does nothing: only
-      // clicking off it (the dark), the ×, or Esc closes it (Amy,
-      // 2026-12-02).
-      if (!open) flipTo(true);
-      else if (e.currentTarget.dataset.scrim !== undefined) {
-        flipTo(false);
-        frontRef.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-      }
-      return;
+    const id = press.current;
+    press.current = null;
+    if (id !== e.pointerId) return;
+    // A click on the front turns it over (the front's button handles
+    // keyboard). Once it's open, clicking the card does nothing; clicking
+    // anywhere off it (the dark), the ×, or Esc closes it.
+    if (!open) flipTo(true);
+    else if (e.currentTarget.dataset.scrim !== undefined) {
+      flipTo(false);
+      frontRef.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
     }
-    const turned = rotateY.get() - d.r0;
-    const dir = turned >= 0 ? 1 : -1;
-    // Open, a drag (on the dark) only turns it a little and lets it go
-    // back: it never closes it; only a plain click off it does (Amy,
-    // 2026-12-03).
-    if (Math.abs(turned) > 90 && !open) {
-      flipTo(!open, dir);
-    } else {
-      // Not far enough: spring back to the face it was on (counted as done,
-      // so the stamp can lay flat, once it's visibly still).
-      // Open, lay it flat again once it's back, or the blurb stays a
-      // blurry 3D drawing (2026-12-03).
-      const wasOpen = open;
-      animate(rotateY, d.r0, {
-        ...spring,
-        ...SETTLE.angle,
-        onComplete: () => {
-          rotateY.set(d.r0);
-          if (wasOpen) flatten();
-        },
-      });
-    }
-  };
-
-  // Hovered (mouse), the closed stamp peeks round.
-  const peek = (on: boolean) => {
-    if (open || reduced || drag.current?.moved) return;
-    const to = on ? -ROADMAP_FLIP_PEEK_DEG : 0;
-    animate(rotateY, to, { ...spring, ...SETTLE.angle, onComplete: () => rotateY.set(to) });
   };
 
   // The back, laid out at the open size and scaled down to the stamp.
@@ -555,13 +500,11 @@ export default function Postcard() {
         animate={{ opacity: open ? ROADMAP_SCRIM_OPACITY : 0 }}
         transition={{ duration: ROADMAP_SCRIM_S, ease: open ? EASE_OUT : EASE_IN }}
         style={{ pointerEvents: open ? "auto" : "none" }}
-        // Clicking the dark closes the card; dragging on it turns the card
-        // (the same drag as on the closed stamp).
+        // Clicking anywhere on the dark closes the card.
         data-scrim
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerCancel={() => (press.current = null)}
       />
       <div
         ref={wrapRef}
@@ -576,11 +519,8 @@ export default function Postcard() {
           className={styles.postcard}
           style={{ x, y, scale, rotate, rotateY, opacity, transformPerspective: 1600 }}
           onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => (drag.current = null)}
-          onPointerEnter={(e) => e.pointerType === "mouse" && peek(true)}
-          onPointerLeave={(e) => e.pointerType === "mouse" && peek(false)}
+            onPointerUp={onPointerUp}
+          onPointerCancel={() => (press.current = null)}
         >
           {/* The front: the photo. */}
           <button

@@ -35,6 +35,8 @@
  * with the mouse (FooterCredit.tsx sets --credit-shift). */
 .credit {
   grid-area: 3 / 1;
+  /* 14px everywhere (Amy, 2026-12-05); the rest of the strip is 13px. */
+  font-size: 14px;
   align-self: end;
   justify-self: start;
   white-space: nowrap;
@@ -218,9 +220,28 @@ button.backToTopHint:focus-visible {
     padding: 32px 16px 24px;
   }
 
+  /* Phones (2026-12-05): the links 2px bigger (15px) and 8px apart, like
+   * home's menu, each with a hit area filling the gap around it; the arrows' hit areas 44px round their
+   * 34px circles. What you see stays the same size. */
   .links {
     grid-area: 1 / 1;
     justify-self: start;
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .link::after,
+  .arrowButton::after {
+    content: "";
+    position: absolute;
+  }
+
+  .link::after {
+    inset: -4px -8px;
+  }
+
+  .arrowButton::after {
+    inset: -5px;
   }
 
   .credit {

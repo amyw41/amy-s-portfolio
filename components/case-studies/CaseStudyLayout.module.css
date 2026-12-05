@@ -346,6 +346,17 @@
     display: block;
   }
 
+  /* Phones (2026-12-05): a 44px hit area round the 24px ← box. */
+  .back {
+    position: relative;
+  }
+
+  .back::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+
   .side {
     display: block;
   }

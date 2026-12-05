@@ -19,10 +19,11 @@ export function scrollToTop() {
 }
 
 /** Pages that get the smooth scroll (Amy, 2026-12-03, after franceszhao.ca
- * and rachelchen.tech): the long reading pages, the case studies and About.
- * Not home (the jar / work switch reads the wheel itself) or Play. */
+ * and rachelchen.tech): the long reading pages, the case studies. Not home
+ * (the jar / work switch reads the wheel itself), Play, or About (one screen,
+ * nothing to scroll; Amy 2026-12-05). */
 function wantsSmoothScroll(pathname: string) {
-  return pathname !== "/" && !pathname.startsWith("/playground");
+  return pathname !== "/" && !pathname.startsWith("/playground") && !pathname.startsWith("/about");
 }
 
 /**

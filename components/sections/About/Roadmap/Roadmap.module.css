@@ -1015,3 +1015,93 @@
     transition: none !important;
   }
 }
+
+/* ---------- the load-in (Amy, 2026-12-05) ---------- */
+
+/* One sequence, nothing showing ahead of its turn (lib/motion.ts
+ * ROADMAP_IN_*, set as custom properties on .page by index.tsx): the paper
+ * (with the map and its title) and the ← settle in; the stamp is pressed
+ * down onto the page; the experience card follows; then the tapes and the
+ * hint; then the route draws on and the pins pop in along it (MapStage).
+ * `backwards` fill: hidden until its turn, and nothing left behind once
+ * it's played. Uses the separate translate/scale properties so each
+ * piece's own tilt (transform) is left alone. Reduced motion: all there at
+ * once. */
+@keyframes rmSettle {
+  from {
+    opacity: 0;
+    translate: 0 var(--in-rise);
+    scale: var(--in-paper-from-scale);
+  }
+}
+
+@keyframes rmPress {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--in-rise) * -1);
+    scale: var(--in-stamp-from-scale);
+  }
+}
+
+@keyframes rmFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper,
+  .back {
+    animation: rmSettle calc(var(--in-paper-s) * var(--slow, 1)) var(--in-ease) backwards;
+  }
+
+  .postcardWrap {
+    animation: rmPress calc(var(--in-stamp-s) * var(--slow, 1)) var(--in-ease)
+      calc(var(--in-stamp-delay) * var(--slow, 1)) backwards;
+  }
+
+  .expCard {
+    animation: rmSettle calc(var(--in-paper-s) * var(--slow, 1)) var(--in-ease)
+      calc(var(--in-card-delay) * var(--slow, 1)) backwards;
+  }
+
+  .tape,
+  .expTape,
+  .mapTape {
+    animation: rmFade calc(var(--in-tape-s) * var(--slow, 1)) var(--in-ease)
+      calc(var(--in-tape-delay) * var(--slow, 1)) backwards;
+  }
+
+  .hint {
+    animation: rmFade calc(var(--in-hint-s) * var(--slow, 1)) var(--in-ease)
+      calc(var(--in-hint-delay) * var(--slow, 1)) backwards;
+  }
+}
+
+/* ---------- phones: tap targets (2026-12-05) ----------
+ * A 44px hit area round the 24px ← box, and the experience card's rows
+ * 8px apart with each company's hit area filling the gap round it. What
+ * you see stays the same size. */
+@media (max-width: 767px) {
+  .back::after,
+  .expLink::after {
+    content: "";
+    position: absolute;
+  }
+
+  .back::after {
+    inset: -10px;
+  }
+
+  .expRow + .expRow {
+    margin-top: 8px;
+  }
+
+  .expLink {
+    position: relative;
+  }
+
+  .expLink::after {
+    inset: -5px -4px;
+  }
+}

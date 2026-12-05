@@ -9,6 +9,19 @@
   display: block;
 }
 
+/* Phones (2026-12-05): a 44px+ hit area around the 36px star. */
+@media (max-width: 1071px) {
+  .star {
+    position: relative;
+  }
+
+  .star::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
 .star:focus-visible {
   outline: 1px solid #000;
   outline-offset: 4px;

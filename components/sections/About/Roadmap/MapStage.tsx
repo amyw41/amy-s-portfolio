@@ -33,7 +33,7 @@ import styles from "./Roadmap.module.css";
 // pops up just as the route gets there.
 
 const PIN_DELAYS = STOP_ROUTE_T.map((t, i) =>
-  i === 0 ? ROADMAP_ROUTE_DELAY_S * 0.4 : ROADMAP_ROUTE_DELAY_S + t * ROADMAP_ROUTE_DRAW_S - ROADMAP_PIN_POP_S * 0.4,
+  i === 0 ? ROADMAP_ROUTE_DELAY_S - ROADMAP_PIN_POP_S * 0.4 : ROADMAP_ROUTE_DELAY_S + t * ROADMAP_ROUTE_DRAW_S - ROADMAP_PIN_POP_S * 0.4,
 );
 
 // ---------- the pins ----------

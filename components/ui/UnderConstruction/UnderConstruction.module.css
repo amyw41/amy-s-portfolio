@@ -53,6 +53,15 @@
   color: rgba(0, 0, 0, 0.55);
 }
 
+/* Phones (2026-12-05): a 44px hit area round the 24px ← box. */
+@media (max-width: 767px) {
+  .back::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .back:hover {
     color: rgba(0, 0, 0, 0.55);

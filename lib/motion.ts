@@ -104,11 +104,11 @@ export const JAR_RETURN_S = 0.25;
 export const JAR_POP_IN_S = 0.5;
 export const JAR_POP_IN_SCALE = 0.94;
 export const JAR_POP_IN_PX = 12;
-// Smooth scroll (components/ui/SmoothScroll; the case studies and About,
-// Amy 2026-12-03): each frame the page moves this share of the way to where
+// Smooth scroll (components/ui/SmoothScroll; the case studies, Amy
+// 2026-12-03): each frame the page moves this share of the way to where
 // the wheel sent it, so it glides to a stop instead of jumping. Lower is
-// slower; Lenis's own default is 0.1.
-export const SMOOTH_SCROLL_LERP = 0.085;
+// slower; 0.1 is Lenis's own default (Amy 2026-12-05, from 0.085).
+export const SMOOTH_SCROLL_LERP = 0.1;
 // The load-in's sidebar (Home/index.tsx, Home.module.css .introReveal):
 // its parts come in top to bottom, INTRO_SIDEBAR_STAGGER_S apart, rising
 // INTRO_SIDEBAR_RISE_PX.
@@ -384,10 +384,31 @@ export const GUESSR_HOP_MS = 600;
 export const UI_SOUND_MIN_GAP_MS = 90;
 
 // ---------- About page: "Amy's roadmap" (components/sections/About/Roadmap) ----------
-// The dashed route draws itself in along the map on load: it starts
-// ROADMAP_ROUTE_DELAY_S in and takes ROADMAP_ROUTE_DRAW_S, linear (one steady
-// pace, like a pen).
-export const ROADMAP_ROUTE_DELAY_S = 0.35;
+// The load-in (Amy, 2026-12-05): one sequence, nothing showing ahead of its
+// turn (Roadmap.module.css, ease-out, no overshoot). The paper (map and
+// title on it) and the ← fade in, rising ROADMAP_IN_RISE_PX and growing from
+// ROADMAP_IN_PAPER_FROM_SCALE over ROADMAP_IN_PAPER_S. The stamp is pressed
+// down onto the page: from ROADMAP_IN_STAMP_FROM_SCALE, a little above,
+// over ROADMAP_IN_STAMP_S, starting ROADMAP_IN_STAMP_DELAY_S in. The
+// experience card settles in like the paper from ROADMAP_IN_CARD_DELAY_S;
+// the three tapes fade on at ROADMAP_IN_TAPE_DELAY_S (over ROADMAP_IN_TAPE_S)
+// and the hint at ROADMAP_IN_HINT_DELAY_S (over ROADMAP_IN_HINT_S). Then the
+// route draws on from home (ROADMAP_ROUTE_*). Reduced motion: all there.
+export const ROADMAP_IN_PAPER_S = 0.45;
+export const ROADMAP_IN_PAPER_FROM_SCALE = 0.985;
+export const ROADMAP_IN_RISE_PX = 8;
+export const ROADMAP_IN_STAMP_DELAY_S = 0.18;
+export const ROADMAP_IN_STAMP_S = 0.35;
+export const ROADMAP_IN_STAMP_FROM_SCALE = 1.08;
+export const ROADMAP_IN_CARD_DELAY_S = 0.3;
+export const ROADMAP_IN_TAPE_DELAY_S = 0.42;
+export const ROADMAP_IN_TAPE_S = 0.2;
+export const ROADMAP_IN_HINT_DELAY_S = 0.55;
+export const ROADMAP_IN_HINT_S = 0.3;
+// The dashed route draws itself in along the map once the stamp is down: it
+// starts ROADMAP_ROUTE_DELAY_S in and takes ROADMAP_ROUTE_DRAW_S, linear (one
+// steady pace, like a pen). The home pin pops just as it sets off.
+export const ROADMAP_ROUTE_DELAY_S = 0.5;
 // 0.8s: the same pen speed as home's divider drawing on (~1100px/s: its
 // 664px over INTRO_DIVIDER_DRAW_S), for the route's ~900px at 1536×696.
 export const ROADMAP_ROUTE_DRAW_S = 0.8;
@@ -416,16 +437,13 @@ export const ROADMAP_POPUP_OUT_S = 0.15;
 // clicking it peels it off its tape and it turns over on a spring
 // (ROADMAP_FLIP_STIFFNESS, ROADMAP_FLIP_DAMPING: critically damped, so it
 // settles in one flip with no wobble past it; 2026-12-02) while
-// it grows to the middle of the window. Dragging it sideways turns it with
-// the pointer (ROADMAP_FLIP_DRAG_DEG_PER_PX); let go past halfway and it
-// flips, short of that it springs back. Hovered, it peeks round by
-// ROADMAP_FLIP_PEEK_DEG. The tape fades over ROADMAP_FLIP_TAPE_S. Reduced
+// it grows to the middle of the window. No dragging it round or hover peek
+// (Amy, 2026-12-05): a click opens it, a click anywhere off it closes it.
+// The tape fades over ROADMAP_FLIP_TAPE_S. Reduced
 // motion: no turning; it fades out and back in at its new place over
 // ROADMAP_FLIP_FADE_S.
 export const ROADMAP_FLIP_STIFFNESS = 140;
 export const ROADMAP_FLIP_DAMPING = 24;
-export const ROADMAP_FLIP_DRAG_DEG_PER_PX = 0.6;
-export const ROADMAP_FLIP_PEEK_DEG = 14;
 export const ROADMAP_FLIP_TAPE_S = 0.15;
 export const ROADMAP_FLIP_FADE_S = 0.15;
 // The paper sound as the photo turns over or back (Postcard.tsx), at this
