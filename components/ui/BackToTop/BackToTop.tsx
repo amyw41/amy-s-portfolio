@@ -27,6 +27,11 @@ export default function BackToTop() {
   useEffect(() => {
     const place = placeRef.current;
     let frame = 0;
+    // The lift applied last frame. Taken off the measured position instead
+    // of clearing the transform to measure: clearing it and then measuring
+    // forced a fresh layout of the whole page on every scrolled frame
+    // (2026-12-04).
+    let lift = 0;
     const update = () => {
       frame = 0;
       setAway(window.scrollY > AWAY_PX);
@@ -34,10 +39,10 @@ export default function BackToTop() {
       // Docked: once the footer's spot has come up to where this floats,
       // it rides up with the footer instead of floating over it.
       const dock = document.querySelector<HTMLElement>("[data-back-to-top-dock]");
-      place.style.transform = "";
-      if (!dock) return;
-      const natural = place.getBoundingClientRect().top;
-      const lift = Math.min(0, dock.getBoundingClientRect().top - natural);
+      const natural = place.getBoundingClientRect().top - lift;
+      const next = dock ? Math.min(0, dock.getBoundingClientRect().top - natural) : 0;
+      if (next === lift) return;
+      lift = next;
       place.style.transform = lift ? `translateY(${lift}px)` : "";
     };
     const onScroll = () => {

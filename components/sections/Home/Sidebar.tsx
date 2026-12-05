@@ -32,6 +32,8 @@ export type HomeMode = "jar" | "work";
 interface SidebarProps {
   /** The case study being hovered/focused in Works (its slug), or null. */
   onCaseFocus: (id: string | null) => void;
+  /** The star logo, clicked: back up to the jar (stable, see Home). */
+  onLogoClick: () => void;
 }
 
 // X, LinkedIn, and Mail marks — drawn flush to their bottom bounding box so
@@ -406,14 +408,14 @@ function SocialIcon({ href, label, icon, seed }: { href: string; label: string; 
 
 // Memoised: Home re-renders on every mode switch, and re-rendering every
 // motion component in here at that moment was a visible hitch. Its only
-// prop is a stable state setter.
-export default memo(function Sidebar({ onCaseFocus }: SidebarProps) {
+// props are a stable state setter and a stable callback.
+export default memo(function Sidebar({ onCaseFocus, onLogoClick }: SidebarProps) {
   return (
     <aside className={styles.sidebar}>
       {/* The top: the star logo, the intro (the name and description as one
           paragraph — no separate title), then the social icons, a group gap
           apart (Sidebar.module.css). */}
-      <StarLogo size={36} />
+      <StarLogo size={36} onClick={onLogoClick} />
       <h1 className={styles.intro}>{introLines(`${copy.name} ${copy.intro}`)}</h1>
       <ul className={styles.socialRow} aria-label={copy.social.label}>
         {SOCIAL_LINKS.map((link, i) => (

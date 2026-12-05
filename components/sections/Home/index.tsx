@@ -163,6 +163,13 @@ export default function Home() {
     };
     backToTopRaf.current = requestAnimationFrame(watch);
   }
+  // The sidebar's star logo does the same (Amy, 2026-12-04). The sidebar is
+  // memoised, so it gets a stable callback that calls the latest backToTop.
+  const backToTopRef = useRef(backToTop);
+  useEffect(() => {
+    backToTopRef.current = backToTop;
+  });
+  const onLogoClick = useCallback(() => backToTopRef.current(), []);
 
   // The work view's scroll, remembered as it changes (the frame scrolls on
   // desktop, the window on phones), and put back once when home opens in
@@ -290,7 +297,7 @@ export default function Home() {
       <span className={styles.zoomLogo} aria-hidden="true">
         aw
       </span>
-      <Sidebar onCaseFocus={setFocusedCase} />
+      <Sidebar onCaseFocus={setFocusedCase} onLogoClick={onLogoClick} />
 
       {/* Draws on downward at the load-in (Home.module.css .introReveal). */}
       <div className={styles.divider} aria-hidden="true" data-intro-divider>

@@ -73,6 +73,10 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     description: "Making Arctic trade routes readable.",
     category: "hackathon",
     hasVideo: true,
+    // The home card's own copy at card size (960x720; the case study's
+    // hero keeps the full-size cybersea.mp4): half the pixels to decode as
+    // the cards come in (2026-12-04).
+    video: "/images/projects/cybersea/cybersea-card.mp4",
     year: 2026,
     tint: "#e7ecf3", // light blue, CyberSeaCaseStudy's HIGHLIGHT
   },
@@ -97,6 +101,10 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     description: "Helping people learn what works on their skin.",
     category: "personal",
     hasVideo: true,
+    // The home card's own copy at card size (960x720; the case study's
+    // hero keeps the full-size skinsprout.mp4): half the pixels to decode as
+    // the cards come in (2026-12-04).
+    video: "/images/projects/skinsprout/skinsprout-card.mp4",
     year: 2026,
     tint: "#faf1f6", // light pink, SkinSproutCaseStudy's HIGHLIGHT
   },
