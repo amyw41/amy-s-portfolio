@@ -9,6 +9,7 @@ import { FADE_IN_TRANSITION } from "@/lib/motion";
 import MediaFade from "@/components/ui/MediaFade/MediaFade";
 import FooterStrip from "@/components/ui/FooterStrip";
 import BackToTop from "@/components/ui/BackToTop/BackToTop";
+import { amyHand } from "@/lib/fonts";
 import Link from "next/link";
 import { buildWobblyLinePath } from "@/lib/wobbly";
 import { useCaseZoom, ZOOM_TARGET_ATTR } from "@/components/ui/CaseZoom";
@@ -588,6 +589,14 @@ export function CaseStudyHero({
           rather than its own separate size/color (per request). */}
       {tldr && show("body") && (
         <div className={`${MEASURE} ${layoutPart === "body" ? "text-left" : "mt-6 text-left"}`}>
+          {/* A handwritten aside over the TL;DR while the site is mid
+              redesign (Amy, 2026-12-07): Amy Hand 19px, +0.02em, black. */}
+          <p
+            className={`${amyHand.variable} mb-[var(--space-md)] text-[19px] font-light leading-[1.1] tracking-[0.02em] text-black`}
+            style={{ fontFamily: "var(--font-annotation), var(--font-geist), sans-serif" }}
+          >
+            currently going through a redesign!
+          </p>
           <p className={`${TEXT.header} mb-[var(--space-sm)]`}>TL;DR</p>
           <p className={TEXT.content}>{tldr}</p>
         </div>

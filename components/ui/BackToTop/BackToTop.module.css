@@ -7,20 +7,21 @@
   right: calc(var(--pad-x, 24px) + env(safe-area-inset-right, 0px));
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
-  /* White, inverted against whatever is behind it: black on the white
-   * page, white over the cover and the footer. */
+  /* Grey, inverted against whatever is behind it: 55% black on the white
+   * page (|255 - 140| = 115, the system's 55% grey), mid grey over the
+   * cover and the footer (Amy, 2026-12-07). */
   mix-blend-mode: difference;
   pointer-events: none;
 }
 
 button.hint {
   width: 90px;
-  color: #fff;
+  color: #8c8c8c;
   pointer-events: auto;
 }
 
 button.hint:focus-visible {
-  outline-color: #fff;
+  outline-color: #8c8c8c;
 }
 
 @media (max-width: 767px) {
