@@ -38,11 +38,11 @@ const SECTION_NAV: SectionNavItem[] = [
 ];
 
 // The facts over the cover, in CyberSea's order and style (2026-11-25):
-// Role, Timeline, Team (no Results: no award to show).
+// Team, Role, Timeline (no Results: no award to show).
 const META = [
+  { label: "TEAM", values: ["1 designer (solo)"] },
   { label: "ROLE", values: ["Product Designer"] },
   { label: "TIMELINE", values: ["May 2026"] },
-  { label: "TEAM", values: ["1 designer (solo)"] },
 ];
 
 // Accent color for the "Pain Points:"/"Needs:" labels on each persona card
@@ -312,7 +312,7 @@ export default function SkinSproutCaseStudy() {
   return (
     <CaseStudyLayout sectionNav={SECTION_NAV}>
       <CaseStudyHero
-        title="SkinSprout"
+        title="Skincare Tracking for Beginners"
         // Its cover flips between white and pink frames: black text reads
         // on both, white doesn't.
         heroText="dark"

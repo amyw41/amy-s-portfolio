@@ -77,7 +77,9 @@ const SOCIAL_LINKS = [
 // card in the work grid. Then Extras last (it isn't a Project, see
 // ExtrasCard.tsx, but has its own case study at /extras). `id` is the
 // project's slug — also its jar item's id and its work-mode tile's id.
-const SIDEBAR_PROJECTS = new Set(["cybersea", "spotify"]);
+// Blueprint takes Extras' place for now (2026-12-06, Amy). To bring Extras
+// back, uncomment its row below (and drop "blueprint" here if wanted).
+const SIDEBAR_PROJECTS = new Set(["cybersea", "spotify", "blueprint"]);
 const WORK_LINKS = [
   ...PROJECTS.filter((project) => SIDEBAR_PROJECTS.has(project.slug)).map((project) => ({
     id: project.slug,
@@ -85,7 +87,7 @@ const WORK_LINKS = [
     label: project.title,
     description: project.description,
   })),
-  { id: "extras", href: "/extras", label: copy.extras, description: content.en.projects.extras.description },
+  // { id: "extras", href: "/extras", label: copy.extras, description: content.en.projects.extras.description },
 ];
 
 /** Hover/keyboard-focus tracking for a heading — drives its DrawnOval.

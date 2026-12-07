@@ -5,6 +5,7 @@ import SkinSproutCaseStudy from "@/components/case-studies/SkinSproutCaseStudy";
 import CyberSeaCaseStudy from "@/components/case-studies/CyberSeaCaseStudy";
 import SpotifyCaseStudy from "@/components/case-studies/SpotifyCaseStudy";
 import ExtrasCaseStudy from "@/components/case-studies/ExtrasCaseStudy";
+import BlueprintCaseStudy from "@/components/case-studies/BlueprintCaseStudy";
 import UnfinishedCaseStudy from "@/components/case-studies/UnfinishedCaseStudy";
 import { UNDER_CONSTRUCTION } from "@/lib/underConstruction";
 
@@ -25,6 +26,7 @@ const CASE_STUDIES: Record<string, ComponentType> = {
   cybersea: CyberSeaCaseStudy,
   spotify: SpotifyCaseStudy,
   extras: ExtrasCaseStudy,
+  blueprint: BlueprintCaseStudy,
 };
 
 // Prerenders one static page per project that actually has a case study —
@@ -49,7 +51,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const CaseStudy = CASE_STUDIES[slug];
   // Not finished (lib/underConstruction.ts; Amy's mock, 2026-11-26): the case
   // study's header (title, cover, facts) with the sign under it.
-  if (UNDER_CONSTRUCTION.caseStudies.has(slug)) return <UnfinishedCaseStudy slug={slug} />;
+  // A case study being written (Blueprint, 2026-12-06) shows on the dev
+  // server only; the live site keeps its under-construction sign until Amy
+  // takes it off lib/underConstruction.ts.
+  const preview = process.env.NODE_ENV === "development" && Boolean(CaseStudy);
+  if (UNDER_CONSTRUCTION.caseStudies.has(slug) && !preview) return <UnfinishedCaseStudy slug={slug} />;
   if (!CaseStudy) notFound();
 
   return <CaseStudy />;

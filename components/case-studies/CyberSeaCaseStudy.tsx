@@ -39,12 +39,12 @@ const SECTION_NAV: SectionNavItem[] = [
 ];
 
 // The facts over the tank screen, in Amy's order and words (2026-11-25):
-// Role, Timeline, Team, Results. SKILLS was dropped as too generic;
+// Team, Role, Timeline, Results. SKILLS was dropped as too generic;
 // RESULTS repeats 05 / Final Project's wins.
 const META = [
+  { label: "TEAM", values: ["1 designer, 2 devs"] },
   { label: "ROLE", values: ["Design Engineer"] },
   { label: "TIMELINE", values: ["Jan 2026 (36h)"] },
-  { label: "TEAM", values: ["1 designer, 2 devs"] },
   { label: "RESULTS", values: ["1st overall", "2nd for Thales Challenge"] },
 ];
 
@@ -110,7 +110,7 @@ export default function CyberSeaCaseStudy() {
   return (
     <CaseStudyLayout sectionNav={SECTION_NAV}>
       <CaseStudyHero
-        title="CyberSea"
+        title="Mapping Arctic Shipping in 36 Hours"
         subtitle="Making Arctic shipping routes readable."
         heroSrc="/images/projects/cybersea/cybersea.mp4"
         heroAlt="CyberSea app preview"

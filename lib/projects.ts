@@ -2,7 +2,11 @@ export type ProjectCategory = "work" | "personal" | "hackathon";
 
 export interface Project {
   slug: string;
+  /** The short product name (the home sidebar's Projects list). */
   title: string;
+  /** The descriptive title (Amy, 2026-12-06): each case study's header and
+   * the home work card. Falls back to `title`. */
+  headline?: string;
   description: string;
   category: ProjectCategory;
   /** Displayed next to the title as "<title>; <year>" (ProjectCard.tsx) —
@@ -39,6 +43,7 @@ function videoPath(slug: string): string {
 interface ProjectSeed {
   slug: string;
   title: string;
+  headline?: string;
   description: string;
   category: ProjectCategory;
   hasVideo: boolean;
@@ -70,6 +75,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
   {
     slug: "cybersea",
     title: "CyberSea",
+    headline: "Mapping Arctic Shipping in 36 Hours",
     description: "Making Arctic trade routes readable.",
     category: "hackathon",
     hasVideo: true,
@@ -89,6 +95,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     // a special case to coverPath/videoPath.
     slug: "spotify",
     title: "Spotify Guessr",
+    headline: "Turning Spotify Blends into a Game",
     description: "Turning a Spotify Blend into a party game.",
     category: "personal",
     hasVideo: false,
@@ -98,6 +105,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
   {
     slug: "skinsprout",
     title: "SkinSprout",
+    headline: "Skincare Tracking for Beginners",
     description: "Helping people learn what works on their skin.",
     category: "personal",
     hasVideo: true,
@@ -123,6 +131,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
   {
     slug: "blueprint",
     title: "Blueprint",
+    headline: "Reusable CRMs for NPOs @ Blueprint",
     description: "A volunteer CRM for UW Blueprint's nonprofits.",
     category: "work",
     hasVideo: false,
@@ -145,6 +154,7 @@ export function isCaseStudyPath(pathname: string): boolean {
 export const PROJECTS: Project[] = PROJECT_SEEDS.map((seed) => ({
   slug: seed.slug,
   title: seed.title,
+  headline: seed.headline,
   description: seed.description,
   category: seed.category,
   year: seed.year,

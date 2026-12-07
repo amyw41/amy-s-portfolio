@@ -71,7 +71,7 @@ interface Tile {
 const projectTile = (p: (typeof PROJECTS)[number]): Tile => ({
   id: p.slug,
   href: `/${p.slug}`,
-  title: p.title,
+  title: p.headline ?? p.title,
   year: p.year,
   cover: p.cover,
   // Plays over the cover once the card's on screen (AutoplayVideo).

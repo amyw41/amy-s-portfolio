@@ -437,13 +437,15 @@ export const ROADMAP_POPUP_OUT_S = 0.15;
 // clicking it peels it off its tape and it turns over on a spring
 // (ROADMAP_FLIP_STIFFNESS, ROADMAP_FLIP_DAMPING: critically damped, so it
 // settles in one flip with no wobble past it; 2026-12-02) while
-// it grows to the middle of the window. No dragging it round or hover peek
-// (Amy, 2026-12-05): a click opens it, a click anywhere off it closes it.
+// it grows to the middle of the window. No dragging it round (Amy, 2026-12-05):
+// a click opens it, a click anywhere off it closes it. Hovered, it peeks
+// round by ROADMAP_FLIP_PEEK_DEG.
 // The tape fades over ROADMAP_FLIP_TAPE_S. Reduced
 // motion: no turning; it fades out and back in at its new place over
 // ROADMAP_FLIP_FADE_S.
 export const ROADMAP_FLIP_STIFFNESS = 140;
 export const ROADMAP_FLIP_DAMPING = 24;
+export const ROADMAP_FLIP_PEEK_DEG = 14;
 export const ROADMAP_FLIP_TAPE_S = 0.15;
 export const ROADMAP_FLIP_FADE_S = 0.15;
 // The paper sound as the photo turns over or back (Postcard.tsx), at this

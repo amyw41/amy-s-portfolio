@@ -1,5 +1,6 @@
 "use client";
 
+import AbyssLayer from "./AbyssLayer";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import styles from "./GuessrDemo.module.css";
 import { CHARACTERS } from "./characters";
@@ -109,6 +110,8 @@ export default function GuessrDemo() {
     <div className={styles.demo} style={vars} data-in={bloomed || undefined}>
       <div className={styles.bg} aria-hidden="true" />
       <div className={styles.glow} aria-hidden="true" />
+      {/* The abyss light: a faint glow trailing the mouse, a click spreads mint into the dark. */}
+      <AbyssLayer className={styles.abyss} />
       <div className={styles.stage}>
         {/* Behind the phone: the blue one, peeking out. */}
         <div className={`${styles.char} ${styles.circle}`} aria-hidden="true">

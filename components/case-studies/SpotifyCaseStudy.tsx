@@ -53,11 +53,11 @@ const SECTION_NAV: SectionNavItem[] = [
 // `values` is an array, not a comma-joined string — each entry renders on
 // its own line instead of being run together after a comma.
 // The facts over the cover, in CyberSea's order and style (2026-11-25):
-// Role, Timeline, Team (no Results: no award to show).
+// Team, Role, Timeline (no Results: no award to show).
 const META = [
+  { label: "TEAM", values: ["1 designer, 1 dev"] },
   { label: "ROLE", values: ["Product Designer"] },
   { label: "TIMELINE", values: ["June 2026"] },
-  { label: "TEAM", values: ["1 designer, 1 dev"] },
 ];
 
 // `body` is JSX, not a plain string — each one wraps the specific phrase
@@ -108,7 +108,7 @@ export default function SpotifyCaseStudy() {
   return (
     <CaseStudyLayout sectionNav={SECTION_NAV}>
       <CaseStudyHero
-        title="Spotify Guessr"
+        title="Turning Spotify Blends into a Game"
         subtitle="Turning a Spotify Blend into a party game"
         heroSrc="/images/projects/spotify/spotify.webp"
         heroAlt="Spotify Guessr app screens"

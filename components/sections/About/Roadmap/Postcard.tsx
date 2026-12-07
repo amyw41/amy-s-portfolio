@@ -10,6 +10,7 @@ import {
   EASE_OUT,
   ROADMAP_FLIP_DAMPING,
   ROADMAP_FLIP_FADE_S,
+  ROADMAP_FLIP_PEEK_DEG,
   ROADMAP_FLIP_STIFFNESS,
   ROADMAP_FLIP_TAPE_S,
   ROADMAP_PAPER_VOLUME,
@@ -160,7 +161,7 @@ const SETTLE = {
  * clicking it peels it off the tape, turns it over and brings it to the
  * middle of the window over the darkened page, big enough to read.
  * Clicking anywhere off it (the dark), the ×, or Esc turns it back and
- * puts it back on its tape. No dragging or hover peek (Amy, 2026-12-05).
+ * puts it back on its tape. Hovered, it peeks round a little; no dragging (Amy, 2026-12-05).
  *
  * The back's text is laid out at the open size and scaled down to the
  * closed stamp, so once the card has grown to the open size it reads at
@@ -470,6 +471,14 @@ export default function Postcard() {
     }
   };
 
+  // Hovered (mouse), the closed stamp peeks round (kept when the dragging
+  // went, Amy 2026-12-06).
+  const peek = (on: boolean) => {
+    if (open || reduced) return;
+    const to = on ? -ROADMAP_FLIP_PEEK_DEG : 0;
+    animate(rotateY, to, { ...spring, ...SETTLE.angle, onComplete: () => rotateY.set(to) });
+  };
+
   // The back, laid out at the open size and scaled down to the stamp.
   const backScale = size ? size.closed / size.open : 1;
   const backBox = size
@@ -519,8 +528,10 @@ export default function Postcard() {
           className={styles.postcard}
           style={{ x, y, scale, rotate, rotateY, opacity, transformPerspective: 1600 }}
           onPointerDown={onPointerDown}
-            onPointerUp={onPointerUp}
+          onPointerUp={onPointerUp}
           onPointerCancel={() => (press.current = null)}
+          onPointerEnter={(e) => e.pointerType === "mouse" && peek(true)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && peek(false)}
         >
           {/* The front: the photo. */}
           <button

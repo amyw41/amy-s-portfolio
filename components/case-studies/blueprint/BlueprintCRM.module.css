@@ -1,0 +1,670 @@
+/* The live Volunteer CRM in the Blueprint case study (BlueprintCRM.tsx).
+   These are Blueprint's own product styles (from Amy's Figma), kept inside
+   the demo window, like CyberSea's Settings panel keeps its own. Sizes are
+   logical px in a 1120px-wide window that is scaled to fit. */
+
+.outer {
+  width: 100%;
+}
+
+.box {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2px; /* radius-thumb, like every case-study image */
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.win {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  background: #f8f8f7;
+  color: #1c1c1c;
+  font-family: var(--font-geist-sans), Geist, sans-serif;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.win button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.muted {
+  color: #6b6b6b;
+}
+
+/* Sidebar */
+.side {
+  width: 220px;
+  flex: none;
+  background: #f1f1f0;
+  border-right: 1px solid #e6e6e4;
+  padding: 24px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  padding: 4px 8px 20px;
+}
+.logoMark {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--bp-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 300ms ease;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #2b2b2b;
+  width: 100%;
+}
+.nav[aria-disabled] {
+  color: #9a9a98;
+}
+.on {
+  background: var(--bp-soft);
+  color: var(--bp-text) !important;
+}
+.navCount {
+  margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--bp-accent);
+  color: #fff;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Main */
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.crumb {
+  height: 46px;
+  flex: none;
+  border-bottom: 1px solid #e6e6e4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 24px;
+  color: #777;
+}
+.crumb b {
+  font-weight: 500;
+  color: #1c1c1c;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 22px 24px 14px;
+}
+.head h3 {
+  font-size: 21px;
+  font-weight: 500;
+  margin: 0;
+}
+.total {
+  color: #6b6b6b;
+  font-size: 14px;
+}
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center;
+  font-size: 14px;
+  background: #e7e7e6 !important;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default !important;
+}
+.head .btn {
+  margin-left: auto;
+}
+.primary {
+  background: var(--bp-accent) !important;
+  color: #fff !important;
+}
+.danger {
+  background: #c93a3a !important;
+  color: #fff !important;
+}
+.accept {
+  background: #e3f3e8 !important;
+  color: #1f7a3d !important;
+}
+.reject {
+  background: #fbe5e5 !important;
+  color: #b42d2d !important;
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 0 24px;
+}
+.search {
+  flex: 1;
+  height: 40px;
+  border: 1px solid #dadad8;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: #777;
+  background: #fbfbfa;
+}
+.search input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  color: #1c1c1c;
+}
+.filterWrap {
+  position: relative;
+}
+.filters {
+  height: 40px;
+  border: 1px solid #dadad8 !important;
+  border-radius: 6px;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px !important;
+  font-weight: 500;
+  background: #fbfbfa !important;
+}
+.filtersOn {
+  border-color: var(--bp-accent) !important;
+  background: var(--bp-soft) !important;
+}
+.badge {
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--bp-accent);
+  color: #fff;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pop {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  z-index: 5;
+  width: 230px;
+  padding: 6px;
+  background: #fbfbfa;
+  border: 1px solid #e3e3e1;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(10, 30, 90, 0.1), 0 20px 44px -12px rgba(10, 30, 90, 0.35);
+}
+.popTitle {
+  font-weight: 500;
+  padding: 8px 8px 6px;
+  margin: 0;
+}
+.popItem {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px !important;
+  border-radius: 6px;
+}
+.popItem:hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+}
+.clear {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px !important;
+  border-top: 1px solid #e6e6e4 !important;
+  color: #6b6b6b !important;
+}
+.box2 {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 4px;
+  border: 1px solid #cfcfcd !important;
+  background: #fff !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  color: #fff !important;
+}
+.boxOn {
+  background: var(--bp-accent) !important;
+  border-color: var(--bp-accent) !important;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  padding: 10px 24px 0;
+}
+.chip {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px !important;
+  border-radius: 14px;
+  background: var(--bp-soft) !important;
+  color: var(--bp-text) !important;
+  font-size: 13px;
+}
+
+/* Table */
+.table {
+  margin: 14px 24px 0;
+  border: 1px solid #dddddb;
+  border-radius: 8px;
+  background: #fbfbfa;
+  overflow: hidden;
+}
+.dirGrid {
+  display: grid !important;
+  grid-template-columns: 220px 1.3fr 1.2fr 130px 20px;
+  gap: 12px;
+  align-items: center;
+}
+.appGrid {
+  display: grid !important;
+  grid-template-columns: 16px 220px 1.4fr 1fr 90px;
+  gap: 16px;
+  align-items: center;
+}
+.th {
+  height: 44px;
+  padding: 0 16px;
+  background: #f1f1f0;
+  border-bottom: 1px solid #e3e3e1;
+  font-size: 13px;
+  color: #555;
+}
+.thSel {
+  background: var(--bp-soft);
+}
+.selBar {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1c1c1c;
+}
+.selBar b {
+  font-weight: 500;
+  margin-right: 6px;
+}
+.selBar .btn {
+  height: 30px;
+}
+.clearSel {
+  margin-left: auto;
+  color: #6b6b6b !important;
+}
+.tr {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px !important;
+  border-bottom: 1px solid #ececea !important;
+  font-size: 14px;
+}
+.tr:last-child {
+  border-bottom: 0 !important;
+}
+button.tr:hover {
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+.rowOn {
+  background: color-mix(in srgb, var(--bp-soft) 60%, transparent) !important;
+}
+.tr > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.av {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bp-soft);
+  color: var(--bp-text);
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.empty {
+  padding: 24px 16px;
+  color: #6b6b6b;
+  margin: 0;
+}
+
+/* Profile side panel */
+.panel {
+  position: absolute;
+  right: 0;
+  top: 46px;
+  bottom: 0;
+  width: 360px;
+  background: #fbfbfa;
+  border-left: 1px solid #e3e3e1;
+  box-shadow: -20px 0 40px -24px rgba(10, 30, 90, 0.3);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: slideIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes slideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.panelTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.panelIcons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #555;
+}
+.avBig {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+.pName {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+.active {
+  display: inline-block;
+  font-size: 12px;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: #e6f4ea;
+  color: #1f9d4a;
+}
+.facts {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px 10px;
+  margin: 0;
+  font-size: 14px;
+}
+.facts dt {
+  color: #6b6b6b;
+}
+.facts dd {
+  margin: 0;
+}
+.label {
+  margin: 4px 0 -6px;
+  font-size: 13px;
+  color: #6b6b6b;
+}
+.chipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #ededec;
+}
+.days {
+  display: flex;
+  gap: 6px;
+}
+.day,
+.dayOn {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  padding: 8px 0;
+  border-radius: 6px;
+  background: #ededec;
+  color: #8a8a8a;
+}
+.dayOn {
+  background: var(--bp-accent);
+  color: #fff;
+}
+
+/* Applications */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+}
+.tab {
+  height: 34px;
+  padding: 0 12px !important;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.tabOn {
+  background: #ececeb !important;
+  font-weight: 500;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: rgba(20, 20, 20, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal {
+  width: 420px;
+  background: #fbfbfa;
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.35);
+}
+.modal p {
+  margin: 0;
+  font-size: 14px;
+}
+.modalTitle {
+  font-size: 18px !important;
+  font-weight: 500;
+}
+.reason {
+  height: 80px;
+  resize: none;
+  border: 1px solid #dadad8;
+  border-radius: 6px;
+  padding: 10px;
+  font: inherit;
+  font-size: 14px;
+  background: #fff;
+  outline: none;
+}
+.reason:focus {
+  border-color: var(--bp-accent);
+}
+.modalBtns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 14px;
+}
+.toast button {
+  color: #9cc0ff !important;
+  font-weight: 500;
+}
+
+/* Branding switch, under the window, in the site's own style */
+.brandSwitch {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: var(--space-md, 16px);
+}
+.brandSwitch button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: -0.6px;
+  padding: 4px 12px;
+  border-radius: 2px;
+  border: 0.6px solid transparent;
+  background: none;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.55);
+}
+.brandSwitch .brandOn {
+  border-color: #000;
+  color: #000;
+}
+
+/* Phones: the window keeps a readable size and scrolls sideways. */
+@media (max-width: 767px) {
+  .outer {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .box {
+    min-width: 600px;
+  }
+}
+
+.fillOuter,
+.fillOuter .box {
+  height: 100%;
+}
+
+/* The case-study header (heroStyle "preview", like Spotify Guessr's): the
+   CRM window rising from the bottom edge, on the right, over Blueprint's
+   blue with the home card's grain. Title top left and facts bottom left
+   stay clear of it. Phones show the still cover instead. */
+.hero {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 10% 0%, #6f9bff 0%, transparent 70%),
+    radial-gradient(50% 60% at 95% 100%, #1b47c4 0%, transparent 70%),
+    radial-gradient(40% 50% at 100% 0%, #5a8cff 0%, transparent 70%),
+    #2f66e8;
+}
+.heroGrain {
+  position: absolute;
+  inset: 0;
+  background: url("/images/projects/blueprint/hero-grain.webp") repeat;
+  background-size: 320px 320px;
+  pointer-events: none;
+}
+.heroWin {
+  position: absolute;
+  right: clamp(21px, 2.734vw, 70px);
+  bottom: 0;
+  top: 16%;
+  /* No wider than leaves the facts row (bottom left, ~470px) clear. */
+  width: min(60vw, 960px, calc(100% - 520px));
+  z-index: 3;
+  filter: drop-shadow(0 30px 60px rgba(10, 30, 90, 0.45));
+}
+.heroWin .box {
+  border: 0;
+  border-radius: 10px 10px 0 0;
+}
+@media (max-width: 767px) {
+  .hero {
+    display: none;
+  }
+}

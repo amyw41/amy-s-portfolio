@@ -3,28 +3,28 @@
 // case studies keep their own (their META). CHECK (Amy): UW Flow's are guesses.
 export const UNFINISHED_FACTS: Record<string, { label: string; values: string[] }[]> = {
   cybersea: [
+    { label: "TEAM", values: ["1 designer, 2 devs"] },
     { label: "ROLE", values: ["Design Engineer"] },
     { label: "TIMELINE", values: ["Jan 2026 (36h)"] },
-    { label: "TEAM", values: ["1 designer, 2 devs"] },
   ],
   spotify: [
+    { label: "TEAM", values: ["1 designer, 1 dev"] },
     { label: "ROLE", values: ["Product Designer"] },
     { label: "TIMELINE", values: ["June 2026"] },
-    { label: "TEAM", values: ["1 designer, 1 dev"] },
   ],
   skinsprout: [
+    { label: "TEAM", values: ["1 designer (solo)"] },
     { label: "ROLE", values: ["Product Designer"] },
     { label: "TIMELINE", values: ["May 2026"] },
-    { label: "TEAM", values: ["1 designer (solo)"] },
   ],
   uwflow: [
+    { label: "TEAM", values: ["UW Flow"] },
     { label: "ROLE", values: ["Designer"] },
     { label: "TIMELINE", values: ["2026"] },
-    { label: "TEAM", values: ["UW Flow"] },
   ],
   blueprint: [
-    { label: "ROLE", values: ["Product Designer"] },
-    { label: "TIMELINE", values: ["Sep 2026 – now"] },
     { label: "TEAM", values: ["UW Blueprint"] },
+    { label: "ROLE", values: ["UX Designer", "Brand + UI Designer"] },
+    { label: "TIMELINE", values: ["Sep – Dec 2026"] },
   ],
 };

@@ -43,14 +43,14 @@ export const TEXT = {
   // headers 17px (home's intro size), everything else 14px; small headers
   // italic; all black.
   // Amy's type scale (2026-11-26): header 18, subheader 14, body 14.
-  header: "font-body text-[18px] font-medium leading-[1.3] text-black text-left",
+  header: "font-body text-[18px] font-normal leading-[1.3] text-black text-left",
   // The small label above a title (a section's "01 / Initial Planning"):
   // the page's own Geist, just smaller and lighter (2026-11-26: one font
   // across the page, no mono), with the title under it in `header`.
   subheader: "font-body text-[14px] font-normal leading-[1.45] text-black/50 text-left",
   content: "font-body text-[14px] font-light leading-[1.45] text-black text-left",
   frame: "font-body text-[14px] font-light leading-[1.45] text-black text-left",
-  groupHeader: "font-body text-[18px] font-medium leading-[1.3] text-black text-left",
+  groupHeader: "font-body text-[18px] font-normal leading-[1.3] text-black text-left",
 };
 
 // The measure (2026-11-25): everything, writing and images alike, sits in
@@ -697,7 +697,9 @@ export function CaseStudyLayout({
               {hero.props.meta.map((m) => (
                 <div key={m.label}>
                   <p className={layoutStyles.heroFactLabel}>{m.label.charAt(0) + m.label.slice(1).toLowerCase()}</p>
-                  {m.values.map((v) => (
+                  {/* Every item on its own line (Amy, 2026-12-06): a comma
+                      list ("3 designers, 2 PMs") splits one per line. */}
+                  {m.values.flatMap((v) => v.split(/,\s*/)).map((v) => (
                     <p key={v} className={layoutStyles.heroFactValue}>
                       {v}
                     </p>

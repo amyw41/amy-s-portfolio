@@ -250,10 +250,11 @@
   text-align: left;
 }
 
-/* The title: 32px, weight 400, line-height 1.1. */
+/* The title: 26px (Amy, 2026-12-06: 32px ran into Blueprint's CRM),
+ * weight 400, line-height 1.1. */
 .heroOverlayTitle {
   margin: 0;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 400;
   line-height: 1.1;
 }
@@ -396,14 +397,14 @@
     pointer-events: none;
   }
 
-  /* Phones: the preview the full (small) screen tall, the title 28px, the
+  /* Phones: the preview the full (small) screen tall, the title 24px, the
    * facts two by two. */
   .heroFull {
     height: calc(100svh - 40px);
   }
 
   .heroOverlayTitle {
-    font-size: 28px;
+    font-size: 24px;
   }
 
   .inlineTitle {
