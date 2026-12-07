@@ -7,11 +7,9 @@ export const UNDER_CONSTRUCTION = {
   // The Play page and its category pages.
   play: true,
   // Case studies, by slug (app/[slug]/page.tsx).
-  // CyberSea, Spotify Guessr and SkinSprout are live (2026-11-26).
-  // Blueprint has a home card but no case study written yet, so it shows its
-  // header with the sign under it (app/[slug]/page.tsx). (UW Flow's card is
-  // hidden for now, lib/projects.ts.)
-  caseStudies: new Set<string>(["blueprint"]),
+  // CyberSea, Spotify Guessr and SkinSprout are live (2026-11-26); Blueprint
+  // launched 2026-12-07. (UW Flow's card is hidden for now, lib/projects.ts.)
+  caseStudies: new Set<string>([]),
 };
 
 /** Whether this path shows the barricade (so the taskbar and the big footer
