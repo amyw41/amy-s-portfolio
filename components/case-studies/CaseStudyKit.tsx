@@ -480,6 +480,7 @@ export function CaseStudyHero({
   highlightColor,
   meta,
   tldr,
+  redesignNote = false,
   layoutPart,
 }: {
   title: string;
@@ -499,6 +500,9 @@ export function CaseStudyHero({
   // for anyone who won't read all the way down through 01–06. Optional so a
   // page can still opt out, though every current case study passes one.
   tldr?: string;
+  /** Shows the handwritten "* currently going through a redesign!" over the
+   * TL;DR (Spotify Guessr and SkinSprout; Amy, 2026-12-07). */
+  redesignNote?: boolean;
   /** Set by CaseStudyLayout, which places the hero's pieces itself (the
    * title and the media too): "subtitle" (the caption, under the title),
    * "meta" (the timeline box, in the right column), "body" (the TL;DR, in
@@ -592,12 +596,14 @@ export function CaseStudyHero({
           {/* A handwritten aside over the TL;DR while the site is mid
               redesign (Amy, 2026-12-07): Amy Hand 19px, +0.02em, black, the big
               gap (xl, 40px) under it. */}
+          {redesignNote && (
           <p
             className={`${amyHand.variable} mb-[var(--space-xl)] text-[19px] font-light leading-[1.1] tracking-[0.02em] text-black`}
             style={{ fontFamily: "var(--font-annotation), var(--font-geist), sans-serif" }}
           >
             * currently going through a redesign!
           </p>
+          )}
           <p className={`${TEXT.header} mb-[var(--space-sm)]`}>TL;DR</p>
           <p className={TEXT.content}>{tldr}</p>
         </div>

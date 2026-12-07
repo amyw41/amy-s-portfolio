@@ -328,6 +328,7 @@ export default function SkinSproutCaseStudy() {
         heroStyle="inline"
         highlightColor={HIGHLIGHT}
         meta={META}
+        redesignNote
         tldr="SkinSprout helps people track their skincare history and get product recommendations that actually fit their skin — built for everyone from beginners overwhelmed by choice to routine-trackers who forget what they've already tried."
       />
 
