@@ -50,40 +50,14 @@
   transform: translateY(-30%);
 }
 
-/* Back home: the case studies' hand-drawn ←, top left at the page's
- * padding, 55% black on hover. */
+/* Back home: the star logo (components/ui/StarLogo, 36px, no hover), top
+ * left at the page's padding. */
 .back {
   position: absolute;
   z-index: 1;
   top: var(--pad-y);
   left: var(--pad-x);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  color: #000;
-}
-
-.back:active {
-  color: rgba(0, 0, 0, 0.55);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .back:hover {
-    color: rgba(0, 0, 0, 0.55);
-  }
-}
-
-.back:focus-visible {
-  outline: 1px solid #000;
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .back {
-    transition: color 150ms ease;
-  }
+  line-height: 0;
 }
 
 /* "click to learn / about me!" off the stamp's lower left with room to
@@ -626,7 +600,7 @@
   font-family: var(--font-geist), system-ui, sans-serif;
   /* Regular, not medium (2026-12-03: 500 read too bold). */
   font-weight: 400;
-  font-size: 18px;
+  font-size: 22px; /* Amy, 2026-12-07: 18px read small on the big paper. */
   line-height: 1.2;
   letter-spacing: -0.6px;
   text-align: center;
@@ -1079,18 +1053,13 @@
 }
 
 /* ---------- phones: tap targets (2026-12-05) ----------
- * A 44px hit area round the 24px ← box, and the experience card's rows
+ * (The star brings its own hit area.) The experience card's rows
  * 8px apart with each company's hit area filling the gap round it. What
  * you see stays the same size. */
 @media (max-width: 767px) {
-  .back::after,
   .expLink::after {
     content: "";
     position: absolute;
-  }
-
-  .back::after {
-    inset: -10px;
   }
 
   .expRow + .expRow {

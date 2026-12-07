@@ -8,7 +8,7 @@ import FooterCarousel from "./FooterCarousel";
 import ScrollHint from "@/components/sections/Home/ScrollHint";
 import FooterCredit from "./FooterCredit";
 import { content } from "@/lib/content";
-import { gaegu } from "@/lib/fonts";
+import { amyHand } from "@/lib/fonts";
 
 const copy = content.en.footer;
 const LINKS = [copy.links.linkedin, copy.links.twitter, copy.links.email];
@@ -42,7 +42,7 @@ export default function FooterStrip({
 }) {
   const backToTop = onBackToTop ?? scrollToTop;
   return (
-    <footer ref={ref} className={`${gaegu.variable} ${styles.strip} ${className}`}>
+    <footer ref={ref} className={`${amyHand.variable} ${styles.strip} ${className}`}>
       <nav className={styles.links} aria-label={content.en.sidebar.social.label}>
         {LINKS.map((link, i) => (
           <FooterLink key={link.href} href={link.href} label={link.label} seed={40 + i} />

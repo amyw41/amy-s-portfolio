@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./BackToTop.module.css";
 import ScrollHint from "@/components/sections/Home/ScrollHint";
 import { content } from "@/lib/content";
-import { gaegu } from "@/lib/fonts";
+import { amyHand } from "@/lib/fonts";
 
 const copy = content.en.footer;
 /** Scrolled at least this far (px) counts as "not at the top". */
@@ -58,7 +58,7 @@ export default function BackToTop() {
     };
   }, []);
   return (
-    <div ref={placeRef} className={`${gaegu.variable} ${styles.place}`}>
+    <div ref={placeRef} className={`${amyHand.variable} ${styles.place}`}>
       <ScrollHint
         shown={away}
         up

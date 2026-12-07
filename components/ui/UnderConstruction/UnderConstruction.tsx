@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import BuzzPath from "@/components/ui/BuzzPath";
 import { buildWobblyCurvePath, buildWobblyLinePath, buildWobblyRectPath } from "@/lib/wobbly";
-import { gaegu, geist } from "@/lib/fonts";
+import { amyHand, geist } from "@/lib/fonts";
 import styles from "./UnderConstruction.module.css";
 
 /**
@@ -78,7 +78,7 @@ const BACK_PATHS = [
  * window: under an unfinished case study's header (app/[slug]/page.tsx). */
 export function ConstructionSign() {
   return (
-    <div className={`${gaegu.variable} ${styles.scene} ${styles.sceneSmall}`}>
+    <div className={`${amyHand.variable} ${styles.scene} ${styles.sceneSmall}`}>
       <div className={styles.barricade}>
         <div className={styles.signFill} aria-hidden="true" />
         <BuzzPath className={styles.lines} variants={VARIANTS} viewBox={`0 0 ${W} ${H}`} strokeWidth={1.2} />
@@ -99,7 +99,7 @@ export function ConstructionSign() {
 
 export default function UnderConstruction({ children }: { children?: ReactNode }) {
   return (
-    <div className={`${geist.variable} ${gaegu.variable} ${styles.page}`}>
+    <div className={`${geist.variable} ${amyHand.variable} ${styles.page}`}>
       {/* The real page, behind: its first screen, blurred, washed over with
           white, not scrollable and out of reach (no clicks, no focus, hidden
           from screen readers). */}

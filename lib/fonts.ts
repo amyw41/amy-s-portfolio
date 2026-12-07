@@ -1,4 +1,5 @@
-import { Gaegu, Geist } from "next/font/google";
+import { Geist } from "next/font/google";
+import localFont from "next/font/local";
 
 // Rebrand v2 typeface — home page only for now (Home/index.tsx applies the
 // class to its frame); every other route stays on the root layout's Roboto.
@@ -10,13 +11,12 @@ export const geist = Geist({
   display: "swap",
 });
 
-// The "annotation hand": a thin, monoline, separate-letter handwriting for
-// the home page's doodle labels only (Home/ScrollHint.tsx's "scroll down!")
-// — like a café's hand-lettered menu board. Light weight only. Home only,
-// like Geist (applied with it on Home's frame), so it's only preloaded there.
-export const gaegu = Gaegu({
-  weight: "300",
-  subsets: ["latin"],
+// The "annotation hand": Amy's own handwriting ("Amy Hand"), traced from her
+// drawn alphabet (docs/rebrand/handwriting/) into a thin monoline font. Used
+// for the doodle labels only (e.g. Home/ScrollHint.tsx's "scroll down!").
+// Lowercase only: capitals map to her lowercase letters.
+export const amyHand = localFont({
+  src: "../app/fonts/AmyHand.woff2",
   variable: "--font-annotation",
   display: "swap",
 });

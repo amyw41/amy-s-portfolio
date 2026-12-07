@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import StarLogo from "@/components/ui/StarLogo/StarLogo";
 import FooterStrip from "@/components/ui/FooterStrip";
-import { gaegu, geist } from "@/lib/fonts";
+import { amyHand, geist } from "@/lib/fonts";
 import ExperienceCard from "./ExperienceCard";
 import MapStage from "./MapStage";
 import Postcard from "./Postcard";
 import styles from "./Roadmap.module.css";
-import { buildWobblyLinePath } from "@/lib/wobbly";
 import type { CSSProperties } from "react";
 import {
   EASE_OUT,
@@ -40,37 +39,26 @@ const LOAD_IN_VARS = {
   "--in-hint-s": `${ROADMAP_IN_HINT_S}s`,
 } as CSSProperties;
 
-// The way home: the same hand-drawn ← as the case studies' (CaseStudyKit.tsx
-// BackArrow), in the top left corner where theirs sits (Amy, 2026-12-02:
-// instead of "★ Home").
-const BACK = 18;
-const BACK_PATHS = [
-  buildWobblyLinePath(131, [BACK - 1, BACK / 2], [1.5, BACK / 2], 0.2),
-  buildWobblyLinePath(132, [7, 3.5], [1.5, BACK / 2], 0.15) + " " + buildWobblyLinePath(133, [1.5, BACK / 2], [7, BACK - 3.5], 0.15),
-];
-
+// The way home: Amy's star logo, the same as home's sidebar (36px tall), in
+// the top left corner (Amy, 2026-12-07: instead of the case studies' ←).
 function BackHome() {
   return (
-    <Link href="/" className={styles.back} aria-label="Back home">
-      <svg width={BACK} height={BACK} viewBox={`0 0 ${BACK} ${BACK}`} fill="none" aria-hidden="true">
-        {BACK_PATHS.map((d, i) => (
-          <path key={i} d={d} stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-      </svg>
-    </Link>
+    <div className={styles.back}>
+      <StarLogo size={36} />
+    </div>
   );
 }
 
 /**
  * The About page, "Amy's roadmap" (docs/rebrand/design-system.md "About
  * page"), after Amy's sketch: one scene in the middle of the window, her
- * photo taped on as a stamp, overlapping the map's paper, and the case
- * studies' ← back home in the top left. Like a canvas: no footer, except on
+ * photo taped on as a stamp, overlapping the map's paper, and the star
+ * logo back home in the top left. Like a canvas: no footer, except on
  * phones, where it's one scrolling column ending in the site's footer.
  */
 export default function Roadmap() {
   return (
-    <div className={`${geist.variable} ${gaegu.variable} ${styles.page}`} style={LOAD_IN_VARS}>
+    <div className={`${geist.variable} ${amyHand.variable} ${styles.page}`} style={LOAD_IN_VARS}>
       <div className={styles.frame}>
         <BackHome />
         <main className={styles.scene}>

@@ -45,8 +45,8 @@
   transform: none;
 }
 
-/* Small lowercase label in the annotation hand (Gaegu Light, lib/fonts.ts),
- * like a menu board's captions. Gaegu runs small, so 19px reads about like
+/* Small lowercase label in the annotation hand (Amy Hand, lib/fonts.ts),
+ * like a menu board's captions. The hand runs small, so 19px reads about like
  * the 14-16px body; its own airy spacing, not Geist's tight tracking. */
 .label {
   font-family: var(--font-annotation), var(--font-geist), sans-serif;

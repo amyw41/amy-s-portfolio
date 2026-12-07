@@ -11,7 +11,7 @@ import JarView from "./JarView";
 import { isPhoneNow, useIsPhone } from "./useIsPhone";
 import { createJarSound, type JarSound } from "@/components/sections/Hero/jar-sound";
 import { content } from "@/lib/content";
-import { gaegu, geist } from "@/lib/fonts";
+import { amyHand, geist } from "@/lib/fonts";
 import { useCaseZoom } from "@/components/ui/CaseZoom";
 import {
   BACK_TO_TOP_STALL_MS,
@@ -288,7 +288,7 @@ export default function Home() {
   return (
     <main
       ref={frameRef}
-      className={`${geist.variable} ${gaegu.variable} ${styles.frame} ${zoomClass} ${introClass}`}
+      className={`${geist.variable} ${amyHand.variable} ${styles.frame} ${zoomClass} ${introClass}`}
       style={ZOOM_VARS}
     >
       {/* The case study's logo, appearing in the corner as the sidebar
