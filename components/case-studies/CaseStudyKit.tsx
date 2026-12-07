@@ -590,12 +590,13 @@ export function CaseStudyHero({
       {tldr && show("body") && (
         <div className={`${MEASURE} ${layoutPart === "body" ? "text-left" : "mt-6 text-left"}`}>
           {/* A handwritten aside over the TL;DR while the site is mid
-              redesign (Amy, 2026-12-07): Amy Hand 19px, +0.02em, black. */}
+              redesign (Amy, 2026-12-07): Amy Hand 19px, +0.02em, black, the big
+              gap (xl, 40px) under it. */}
           <p
-            className={`${amyHand.variable} mb-[var(--space-md)] text-[19px] font-light leading-[1.1] tracking-[0.02em] text-black`}
+            className={`${amyHand.variable} mb-[var(--space-xl)] text-[19px] font-light leading-[1.1] tracking-[0.02em] text-black`}
             style={{ fontFamily: "var(--font-annotation), var(--font-geist), sans-serif" }}
           >
-            currently going through a redesign!
+            * currently going through a redesign!
           </p>
           <p className={`${TEXT.header} mb-[var(--space-sm)]`}>TL;DR</p>
           <p className={TEXT.content}>{tldr}</p>
