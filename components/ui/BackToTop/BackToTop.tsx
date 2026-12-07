@@ -39,7 +39,12 @@ export default function BackToTop() {
       // Docked: once the footer's spot has come up to where this floats,
       // it rides up with the footer instead of floating over it.
       const dock = document.querySelector<HTMLElement>("[data-back-to-top-dock]");
-      const natural = place.getBoundingClientRect().top - lift;
+      const rect = place.getBoundingClientRect();
+      const natural = rect.top - lift;
+      // Grey on the page, white again once it's over the black footer
+      // (Amy, 2026-12-07): any part of it below the footer's top edge.
+      const footer = dock?.closest("footer");
+      place.toggleAttribute("data-on-footer", !!footer && footer.getBoundingClientRect().top < rect.bottom);
       const next = dock ? Math.min(0, dock.getBoundingClientRect().top - natural) : 0;
       if (next === lift) return;
       lift = next;

@@ -9,7 +9,7 @@
   z-index: 50;
   /* Grey, inverted against whatever is behind it: 55% black on the white
    * page (|255 - 140| = 115, the system's 55% grey), mid grey over the
-   * cover and the footer (Amy, 2026-12-07). */
+   * cover; white over the footer (Amy, 2026-12-07). */
   mix-blend-mode: difference;
   pointer-events: none;
 }
@@ -22,6 +22,15 @@ button.hint {
 
 button.hint:focus-visible {
   outline-color: #8c8c8c;
+}
+
+/* Over the black footer: white again, like the footer's own text. */
+.place[data-on-footer] button.hint {
+  color: #fff;
+}
+
+.place[data-on-footer] button.hint:focus-visible {
+  outline-color: #fff;
 }
 
 @media (max-width: 767px) {
