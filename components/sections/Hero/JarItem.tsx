@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type CSSProperties } from "react";
+import { forwardRef, useState, type CSSProperties } from "react";
 import styles from "./JarItem.module.css";
 import { CATEGORY_COLOR } from "./jar-visual-state";
 import type { JarItemDef } from "./items.manifest";
@@ -60,6 +60,14 @@ const JarItem = forwardRef<HTMLDivElement, JarItemProps>(function JarItem(
   ref,
 ) {
   const isBox = item.shape === "box";
+  // The white overlay's mask (the item's own image) only from its first
+  // dimming on, and kept after so it can fade back out. A CSS mask image is
+  // decoded in the paint itself, not in the background like the <img>, even
+  // while the overlay is invisible: every item's mask was being decoded as
+  // the jar came back from the work view, mid-fall, and on a busy or
+  // battery-throttled laptop that stalled frames by 100-400ms (2026-12-08).
+  const [maskOn, setMaskOn] = useState(dimmed);
+  if (dimmed && !maskOn) setMaskOn(true);
   // Computed per-render from this item's own live width/height again, NOT
   // the static var(--jar-item-radius) token (lib/tokens.css) — that fixed
   // value (12px) doesn't track the container's own scale factor the way
@@ -196,8 +204,7 @@ const JarItem = forwardRef<HTMLDivElement, JarItemProps>(function JarItem(
                     top: imgTop,
                     width: imgWidth,
                     height: imgHeight,
-                    maskImage: `url(${item.src})`,
-                    WebkitMaskImage: `url(${item.src})`,
+                    ...(maskOn && { maskImage: `url(${item.src})`, WebkitMaskImage: `url(${item.src})` }),
                   }
             }
           />
