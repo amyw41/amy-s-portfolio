@@ -105,7 +105,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
   {
     slug: "skinsprout",
     title: "SkinSprout",
-    headline: "AI Skincare Tracking + advice",
+    headline: "AI Skincare tracking + advice",
     description: "Helping people learn what works on their skin.",
     category: "personal",
     hasVideo: true,
