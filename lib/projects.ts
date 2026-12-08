@@ -95,7 +95,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
     // a special case to coverPath/videoPath.
     slug: "spotify",
     title: "Spotify Guessr",
-    headline: "Turning Spotify Blends into a Game",
+    headline: "Turning Spotify Blend into a Game",
     description: "Turning a Spotify Blend into a party game.",
     category: "personal",
     hasVideo: false,
@@ -105,7 +105,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
   {
     slug: "skinsprout",
     title: "SkinSprout",
-    headline: "Skincare Tracking for Beginners",
+    headline: "AI Skincare Tracking + advice",
     description: "Helping people learn what works on their skin.",
     category: "personal",
     hasVideo: true,
@@ -131,7 +131,7 @@ const PROJECT_SEEDS: ProjectSeed[] = [
   {
     slug: "blueprint",
     title: "Blueprint",
-    headline: "Reusable CRMs for NPOs @ Blueprint",
+    headline: "Reusable CRMs for NPOs",
     description: "A volunteer CRM for UW Blueprint's nonprofits.",
     category: "work",
     hasVideo: false,

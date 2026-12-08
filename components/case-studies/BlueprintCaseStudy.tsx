@@ -1,39 +1,42 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   MEASURE,
   CaseStudyHero,
   CaseStudyLayout,
-  HighlightBox,
   PlaceholderBox,
   Row,
   Section,
+  StatRow,
   TEXT,
   type SectionNavItem,
 } from "@/components/case-studies/CaseStudyKit";
+import { ConstructionSign } from "@/components/ui/UnderConstruction";
 import TextHighlight from "@/components/case-studies/TextHighlight";
-import BlueprintCRM from "@/components/case-studies/blueprint/BlueprintCRM";
+import BlueprintCRM, { type CRMFocus, type CRMScene } from "@/components/case-studies/blueprint/BlueprintCRM";
 import crmStyles from "@/components/case-studies/blueprint/BlueprintCRM.module.css";
 
 // Blueprint case study (Amy, 2026-12-06): plan at
 // https://claude.ai/artifact/1GN8qPcvcHxArm52ASNUUU. Built around live,
 // clickable screens of her Volunteer CRM (blueprint/BlueprintCRM.tsx).
+// Copy: Amy's own edit in the Blueprint copy doc
+// (https://claude.ai/artifact/3v2yQTY1hJ1Y4cJgZLSh2X), 2026-12-08.
 // `CHECK:` marks copy that still needs Amy's real detail before launch.
+
+// Off while the rest of the case study is under construction.
+const SHOW_REST = false;
 
 const HIGHLIGHT = "#e4ecfd"; // Blueprint's light blue (the card's tint)
 
 const SECTION_NAV: SectionNavItem[] = [
   { id: "overview", label: "01 Overview" },
-  { id: "getting-in", label: "02 Getting in" },
-  { id: "decisions", label: "03 Decisions" },
-  { id: "outcome", label: "04 Outcome" },
-  { id: "reflection", label: "05 Reflection" },
+  // 02 to 05 come back when the rest is finished (they sit under the
+  // under-construction fade for now).
 ];
 
 const META = [
-  // CHECK: Amy wasn't sure of the dev count.
-  { label: "TEAM", values: ["3 designers, 2 PMs, 4 developers"] },
+  { label: "TEAM", values: ["2 PMs", "2 designers (+ me!)", "5 developers"] },
   { label: "ROLE", values: ["UX Designer", "Brand + UI Designer"] },
   { label: "TIMELINE", values: ["Sep – Dec 2026"] },
 ];
@@ -43,13 +46,89 @@ function Try({ children }: { children: ReactNode }) {
   return <p className={`${TEXT.subheader} mt-[var(--space-sm)] text-center`}>{children}</p>;
 }
 
+// A short dash list of a feature's parts (same style as the kit's BulletList).
+function Bullets({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-1">
+      {items.map((item) => (
+        <li key={item} className="flex gap-2">
+          <span aria-hidden="true">–</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Step-by-step feature showcase (Amy, 2026-12-08: show each part one by one
+// so readers don't have to play with it). The live CRM plays each step's
+// scene in turn while it's on screen; the steps under it say what's showing,
+// with a thin line filling for the current one. Click a step to jump to it;
+// hovering the CRM pauses it so readers can take over.
+const STEP_MS = 4500;
+type Step = { text: string; scene: CRMScene };
+function Showcase({ focus, steps, height = 560 }: { focus: CRMFocus; steps: Step[]; height?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [hover, setHover] = useState(false);
+  const running = inView && !hover;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // The bar's animationend advances the step, so pausing (hover, scrolled
+  // away) holds both the bar and the step.
+  const next = () => setStep((n) => (n + 1) % steps.length);
+
+  return (
+    <div ref={ref} className={MEASURE}>
+      <div onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
+        <BlueprintCRM focus={focus} scene={steps[step].scene} height={height} />
+      </div>
+      <ol className="mt-[var(--space-md)] grid grid-cols-1 gap-[var(--space-sm)] sm:auto-cols-fr sm:grid-flow-col">
+        {steps.map((s, n) => (
+          <li key={s.text}>
+            <button
+              onClick={() => setStep(n)}
+              className={`block w-full ${TEXT.content}`}
+              style={{ opacity: n === step ? 1 : 0.4, transition: "opacity 200ms" }}
+            >
+              <span className="mb-[var(--space-xs)] block h-[2px] overflow-hidden rounded-full bg-black/10">
+                {n === step && (
+                  <span
+                    key={step}
+                    className={`block h-full rounded-full bg-black ${crmStyles.stepBar} ${running ? "" : crmStyles.stepPaused
+                      }`}
+                    style={{ ["--step-ms" as string]: `${STEP_MS}ms` }}
+                    onAnimationEnd={next}
+                  />
+                )}
+              </span>
+              {s.text}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 // Amy's four tries at where Accept / Reject live, as tiny sketches of the
 // applications table. Only the last one is in colour.
 const TRIES = [
-  { name: "Every row", why: "Too repetitive" },
-  { name: "On hover", why: "Easy to miss, and hard to tell which applicant they belonged to" },
-  { name: "Always visible", why: "Took up space the table needed" },
-  { name: "On selection", why: "There when it's needed. What I chose" },
+  { name: "Actions on every row", why: "Felt repetitive" },
+  {
+    name: "Actions only on hover",
+    why: "Hid an important action, and would be difficult for someone not tech-savvy to use",
+  },
+  { name: "Always visible at the top, disabled when not selected", why: "Took up too much space the table needed" },
+  { name: "In the table header, after an admin selects applicants", why: "What I went with" },
 ];
 function MiniTable({ kind }: { kind: number }) {
   const final = kind === 3;
@@ -91,7 +170,9 @@ function Tries() {
       {TRIES.map((t, i) => (
         <div key={t.name} style={{ opacity: i === 3 ? 1 : 0.6 }}>
           <MiniTable kind={i} />
-          <p className={`${TEXT.content} mt-[var(--space-sm)]`}>{t.name}</p>
+          <p className={`${TEXT.content} mt-[var(--space-sm)]`}>
+            {i + 1}. {t.name}
+          </p>
           <p className={TEXT.subheader}>{t.why}</p>
         </div>
       ))}
@@ -103,7 +184,7 @@ export default function BlueprintCaseStudy() {
   return (
     <CaseStudyLayout sectionNav={SECTION_NAV}>
       <CaseStudyHero
-        title="Reusable CRMs for NPOs @ Blueprint"
+        title="Reusable CRMs for NPOs"
         subtitle="A volunteer CRM template, so Blueprint can say yes to the nonprofits it used to turn away."
         // What phones show (the live CRM is desktop only).
         heroSrc="/images/projects/blueprint/cover-grain.webp"
@@ -120,16 +201,15 @@ export default function BlueprintCaseStudy() {
             </div>
           </div>
         }
-        tldr="Only 2 of roughly 50 Blueprint projects remain in use after handoff. Meanwhile, nonprofits with simpler, repeatable needs were being turned away. I designed a reusable sign-in flow and Volunteer CRM that future Forward Deployed Engineers can adapt for different nonprofits, helping Blueprint take on more projects without starting from scratch."
+        tldr={"Only ~2/50 Blueprint projects are still used after handoff. Blueprint turns away non-profits with needs that seem too simple, like volunteer tracking or onboarding... but these are the tools clients WOULD keep using.\n\nSo we designed + built a library including: an onboarding, volunteer CRM, and more that Forward Deployed Engineers can directly use with future clients, so that Blueprint can take on more projects, faster!"}
       />
 
-      {/* 01 / Overview (copy: Amy's revision, 2026-12-06) */}
+      {/* 01 / Overview */}
       <Section id="overview">
-        <Row eyebrow="01 / Overview" heading="The problem">
+        <Row eyebrow="01 / Overview" heading="What is Blueprint?">
           <p>
-            UW Blueprint is a student design team at Waterloo that builds technology for nonprofits. Each term,
-            nonprofits pitch projects for Blueprint to take on, but only a small number of completed projects
-            remain in use after handoff.
+            UW Blueprint is a design team at Waterloo that builds tech for NPOs. Each term, Blueprint scopes new
+            NPOs to work with, but only a small number of completed projects remain in use after handoff.
           </p>
           <p className="mt-[var(--space-md)]">
             At the same time,{" "}
@@ -140,173 +220,193 @@ export default function BlueprintCaseStudy() {
           </p>
         </Row>
         {/* CHECK: both numbers were quoted verbally in a presentation; confirm before launch. */}
-        <HighlightBox bg={HIGHLIGHT} className={MEASURE}>
-          Only about 2 of every 50 Blueprint projects are still used after handoff.
-        </HighlightBox>
-
-        <Row heading="A reusable starting point for nonprofit projects">
-          <p>
-            In Winter 2027, Blueprint is introducing a Forward Deployed Engineer (FDE) role. FDEs work directly
-            with nonprofits to build and adapt software around their needs.
-          </p>
-          <p className="mt-[var(--space-md)]">
-            My team, Forward Deployed Infrastructure, designs the reusable templates they start from. FDEs can
-            rebrand each template, extend it with client-specific features, and hand off a tailored product
-            without building everything from scratch.
-          </p>
-          <p className="mt-[var(--space-md)]">
-            The goal is to make smaller, repeatable projects easier to deliver, while giving nonprofits tools
-            they&apos;re more likely to keep using.
-          </p>
-        </Row>
-        <HighlightBox bg={HIGHLIGHT} className={MEASURE}>
-          About 8 in 10 projects currently in scoping could start from this template.
-        </HighlightBox>
-
-        <Row
-          heading="One template, multiple nonprofits"
-          media={
-            // CHECK: to be drawn in the site's hand-drawn line style.
-            <PlaceholderBox
-              ratio="16/7"
-              label="Diagram: Blueprint → FDE team → template → rebrand → add features → handoff, to VITA Centre, Jane Finch Centre and Out on the Shelf"
-              highlightColor={HIGHLIGHT}
-            />
-          }
-        />
-      </Section>
-
-      {/* 02 / Getting in */}
-      <Section id="getting-in">
-        <Row
-          eyebrow="02 / Getting in"
-          heading="A consistent entry point for every nonprofit"
-          media={
-            // CHECK: Amy is exporting these at 2x from Figma ("final design").
-            <PlaceholderBox ratio="3/1" label="Log in · Create account · Reset password" highlightColor={HIGHLIGHT} />
-          }
-        >
-          <p>
-            The sign-in, sign-up and password reset flows share one layout: a team photo and logo on the left,
-            with a focused form on the right. Google sign-in comes first to make getting started easier.
-          </p>
-          <p className="mt-[var(--space-md)]">
-            Since every nonprofit uses the same entry point, the layout stays consistent across projects. FDEs
-            only need to swap the photo, logo and colours to make it their own.
-          </p>
-        </Row>
-      </Section>
-
-      {/* 03 / Decisions */}
-      <Section id="decisions">
-        <Row eyebrow="03 / Decisions" heading="Designed to be rebranded">
-          <p>
-            Every FDE project starts with customization, so the product needed to work beyond Blueprint&apos;s
-            own identity. Branding comes down to a few interchangeable pieces: the team photo on sign-in, the
-            logo, an accent colour and its lighter tint. {/* CHECK: confirm against the real design system. */}
-          </p>
-          <p className="mt-[var(--space-md)]">
-            The layouts and components underneath don&apos;t rely on Blueprint-specific imagery or copy, so they
-            carry across nonprofits without redesigning the interface.
-          </p>
-        </Row>
         <div className={MEASURE}>
-          <BlueprintCRM focus="brand" height={640} />
-          <Try>Same CRM, different nonprofits. Switch between them.</Try>
+          <StatRow bg={HIGHLIGHT} stats={[{ stat: "2/50", caption: "Blueprint projects are still used after handoff" }]} />
         </div>
 
-        <Row heading="Finding the right volunteer, faster">
+        <Row heading="How we make things easier & faster">
           <p>
-            Admins often open the directory looking for someone with specific skills, such as a Spanish-speaking
-            math tutor. Rather than sending them to a separate search page, I placed filters directly above the
-            volunteer table. Active filters appear as removable chips, so admins can adjust their search without
-            losing context.
+            For Winter 2027, Blueprint introduced a Forward Deployed Engineer (FDE) role. FDEs work directly
+            with NPOs, acting as an in-between of an engineer and product manager.
           </p>
-        </Row>
-        <div className={MEASURE}>
-          <BlueprintCRM focus="filters" height={600} />
-          <Try>Open Skills and select two.</Try>
-        </div>
-
-        <Row heading="Viewing profiles without losing context">
-          <p>
-            Opening a volunteer shows their profile in a side panel instead of a new page, so admins can compare
-            several volunteers without losing their place in the filtered directory. When more space is needed,
-            the panel expands into a full page.
+          <p className="mt-[var(--space-md)]">
+            My team, Forward Deployed Infrastructure, designed + built the reusable templates they start from. I
+            owned the Volunteer CRM and the sign-in flow!
           </p>
-        </Row>
-        <div className={MEASURE}>
-          <BlueprintCRM focus="profile" height={600} />
-          <Try>Click any volunteer.</Try>
-        </div>
-
-        <Row heading="Making bulk actions contextual">
-          <p>
-            Accept and Reject went through four iterations. Actions on every row felt repetitive, buttons on hover
-            were easy to miss, and keeping them at the top all the time took up space the table needed.
+          <p className="mt-[var(--space-md)]">
+            The idea is that FDEs can rebrand each template page, adapting it to become client-specific, and hand
+            off a finished product QUICKLY without building everything from scratch.
           </p>
           <p className="mt-[var(--space-md)]">
             <TextHighlight color={HIGHLIGHT}>
-              I settled on showing bulk actions in the table header only after an admin selects applicants.
-            </TextHighlight>{" "}
-            The only time someone needs a group action is when they have already selected people; otherwise
-            they are reviewing applicants one by one inside each profile, which has its own buttons.
-          </p>
-          <p className="mt-[var(--space-md)]">
-            The trade-off is that bulk actions aren&apos;t visible until you select someone, but I chose to keep
-            the default table focused.
+              We wanted to make smaller, repeatable projects easier to deliver, while giving NPOs tools
+              they&apos;re more likely to keep using.
+            </TextHighlight>
           </p>
         </Row>
         <div className={MEASURE}>
-          <Tries />
+          <StatRow bg={HIGHLIGHT} stats={[{ stat: "8/10", caption: "projects currently in scoping could start from this template" }]} />
         </div>
 
-        <Row heading="Making bulk actions safe">
-          <p>
-            Bulk decisions have real consequences for applicants, so both actions have safeguards. Accepting asks
-            you to confirm the number of selected applicants. Rejecting requires a reason, which is saved to each
-            applicant&apos;s history. Both can be undone right after.
-          </p>
-        </Row>
-        <div className={MEASURE}>
-          <BlueprintCRM focus="applications" height={600} />
-          <Try>Select a few applicants, accept them, then undo.</Try>
+      </Section>
+
+      {/* Work in progress (Amy, 2026-12-08): from "We already have clients!"
+          on, only the under-construction sign shows. The finished copy stays
+          here, unrendered, until SHOW_REST is turned on. */}
+      {SHOW_REST && (
+        <div>
+          <Row
+            heading="We already have clients!"
+            media={
+              // CHECK: to be drawn in the site's hand-drawn line style.
+              <PlaceholderBox
+                ratio="16/7"
+                label="Diagram: Blueprint → FDE team → template → rebrand → add features → handoff, to VITA Centre, Jane Finch Centre and Out on the Shelf"
+                highlightColor={HIGHLIGHT}
+              />
+            }
+          />
+          <div className="space-y-[var(--space-2xl)]">
+
+            {/* 02 / Features */}
+            <Section id="features">
+              <Row
+                eyebrow="02 / Features"
+                heading="Onboarding"
+                media={
+                  // CHECK: Amy is exporting these at 2x from Figma ("final design").
+                  <PlaceholderBox ratio="3/1" label="Log in · Create account · Reset password" highlightColor={HIGHLIGHT} />
+                }
+              >
+                <Bullets
+                  items={[
+                    "Allows volunteers to log in, create account and reset password",
+                    "Branding: team photo and logo on the left",
+                    "FDE role: swap photo, logo and colours",
+                  ]}
+                />
+              </Row>
+
+              <Row heading="Volunteer tracking" />
+              <Showcase
+                focus="filters"
+                steps={[
+                  { text: "Admins have a view of all volunteers in their org", scene: "directory" },
+                  {
+                    text: "Click into a profile to open it in a side panel, showing their info (+ can full screen)",
+                    scene: "profile",
+                  },
+                ]}
+              />
+
+              <Row heading="Volunteer applications" />
+              <Showcase
+                focus="applications"
+                steps={[
+                  { text: "Admins view applications, and can accept/reject", scene: "apps" },
+                  { text: "Select volunteers for bulk accept/reject", scene: "appsSelect" },
+                  { text: "Click in for a more detailed view of the app!", scene: "appDetail" },
+                ]}
+              />
+            </Section>
+
+            {/* 03 / Challenges */}
+            <Section id="challenges">
+              <Row eyebrow="03 / Challenges" heading="Designing with a rebrand in mind">
+                <p>
+                  Every client requires a different branding, so the product needed to work beyond Blueprint&apos;s own
+                  identity. We made this easy; the FDEs only need to change the team photo on sign-in, the logo, and a
+                  brand colour.
+                </p>
+              </Row>
+              <div className={MEASURE}>
+                <BlueprintCRM focus="brand" height={640} />
+                <Try>Same CRM, different nonprofits. Switch between them.</Try>
+              </div>
+
+              <Row heading="Viewing profiles without losing context">
+                <p>
+                  Opening a volunteer shows their profile in a side panel instead of a new page, so admins can compare
+                  several volunteers without losing their place in the filtered directory. When more space is needed,
+                  the panel expands into a full page.
+                </p>
+              </Row>
+              <div className={MEASURE}>
+                <BlueprintCRM focus="profile" height={600} />
+                <Try>Click any volunteer.</Try>
+              </div>
+
+              <Row heading="How do we make Accept/Reject visible without it taking up too much space?">
+                <p>This went through 4 iterations!</p>
+              </Row>
+              <div className={MEASURE}>
+                <Tries />
+              </div>
+              <div className={`${MEASURE} ${TEXT.content}`}>
+                <p>
+                  <TextHighlight color={HIGHLIGHT}>
+                    The trade-off: it isn&apos;t visible unless you&apos;re selecting applicants.
+                  </TextHighlight>
+                </p>
+                <p className="mt-[var(--space-md)]">
+                  Why did I still go with it? The only time someone needs a group action is when they have already
+                  selected people; otherwise they are reviewing applicants one by one inside each profile, which has
+                  its own buttons.
+                </p>
+              </div>
+
+              <Row heading="Making bulk actions safe">
+                <p>
+                  Bulk decisions have real consequences for applicants, so both actions have safeguards. Accepting asks
+                  you to confirm the number of selected applicants. Rejecting requires a reason, which is saved to each
+                  applicant&apos;s history. Both can be undone right after.
+                </p>
+              </Row>
+              <div className={MEASURE}>
+                <BlueprintCRM focus="applications" height={600} />
+                <Try>Select a few applicants, accept them, then undo.</Try>
+              </div>
+            </Section>
+
+            {/* 04 / Outcome */}
+            <Section id="outcome">
+              <Row eyebrow="04 / Outcome" heading="A foundation for the next three nonprofits">
+                <p>
+                  The templates are complete. In Winter 2027, FDE teams will build on them for VITA Centre, Jane Finch
+                  Centre and Out on the Shelf, starting from working sign-in and volunteer management instead of
+                  rebuilding them for each client.
+                </p>
+                <p className="mt-[var(--space-md)]">
+                  Long-term success will be measured by two things: how many projects Blueprint ships each term, and
+                  how many are still in use after handoff. Neither has been measured yet.
+                </p>
+              </Row>
+            </Section>
+
+            {/* 05 / Reflection */}
+            <Section id="reflection">
+              <Row eyebrow="05 / Reflection" heading="Simpler interfaces are often better">
+                <p>
+                  My early iterations relied heavily on cards, which made the dashboard feel generic and fragmented.
+                  Moving more information into straightforward tables and sections gave it better structure. I also
+                  learned to size layouts around their content instead of stretching sparse information across the
+                  page.
+                </p>
+              </Row>
+              <Row heading="Designing for reuse changes how you make decisions">
+                <p>
+                  This template had to work for nonprofits I hadn&apos;t met yet, so every choice needed to hold up
+                  across different branding, users and future features. I started thinking past the screen in front
+                  of me, to how another team would build on it.
+                </p>
+              </Row>
+            </Section>
+          </div>
         </div>
-      </Section>
-
-      {/* 04 / Outcome */}
-      <Section id="outcome">
-        <Row eyebrow="04 / Outcome" heading="A foundation for the next three nonprofits">
-          <p>
-            The templates are complete. In Winter 2027, FDE teams will build on them for VITA Centre, Jane Finch
-            Centre and Out on the Shelf, starting from working sign-in and volunteer management instead of
-            rebuilding them for each client.
-          </p>
-          <p className="mt-[var(--space-md)]">
-            Long-term success will be measured by two things: how many projects Blueprint ships each term, and
-            how many are still in use after handoff. Neither has been measured yet.
-          </p>
-        </Row>
-      </Section>
-
-      {/* 05 / Reflection */}
-      <Section id="reflection">
-        <Row eyebrow="05 / Reflection" heading="Simpler interfaces are often better">
-          <p>
-            My early iterations relied heavily on cards, which made the dashboard feel generic and fragmented.
-            Moving more information into straightforward tables and sections gave it better structure. I also
-            learned to size layouts around their content instead of stretching sparse information across the
-            page.
-          </p>
-        </Row>
-        <Row heading="Designing for reuse changes how you make decisions">
-          <p>
-            This template had to work for nonprofits I hadn&apos;t met yet, so every choice needed to hold up
-            across different branding, users and future features. I started thinking past the screen in front
-            of me, to how another team would build on it.
-          </p>
-        </Row>
-      </Section>
+      )}
+      <div className="mt-[var(--space-3xl)]">
+        <ConstructionSign />
+      </div>
     </CaseStudyLayout>
   );
 }

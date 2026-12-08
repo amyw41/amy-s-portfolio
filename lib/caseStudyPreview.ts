@@ -23,7 +23,7 @@ export const UNFINISHED_FACTS: Record<string, { label: string; values: string[] 
     { label: "TIMELINE", values: ["2026"] },
   ],
   blueprint: [
-    { label: "TEAM", values: ["UW Blueprint"] },
+    { label: "TEAM", values: ["Forward Deployed Infrastructure", "3 designers, 2 PMs, 5 devs"] },
     { label: "ROLE", values: ["UX Designer", "Brand + UI Designer"] },
     { label: "TIMELINE", values: ["Sep – Dec 2026"] },
   ],

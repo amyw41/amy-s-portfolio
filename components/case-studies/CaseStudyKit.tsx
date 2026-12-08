@@ -231,7 +231,9 @@ export function StatRow({
 }) {
   return (
     <div
-      className="grid grid-cols-1 gap-6 rounded-[2px] p-6 text-center sm:grid-cols-3 sm:p-8"
+      className={`grid grid-cols-1 gap-6 rounded-[2px] p-6 text-center sm:p-8 ${
+        stats.length === 1 ? "" : stats.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+      }`}
       style={{ backgroundColor: bg }}
     >
       {stats.map((s) => (
@@ -605,7 +607,7 @@ export function CaseStudyHero({
           </p>
           )}
           <p className={`${TEXT.header} mb-[var(--space-sm)]`}>TL;DR</p>
-          <p className={TEXT.content}>{tldr}</p>
+          <p className={`${TEXT.content} whitespace-pre-line`}>{tldr}</p>
         </div>
       )}
     </motion.div>

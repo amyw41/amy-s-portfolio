@@ -408,7 +408,9 @@ button.tr:hover {
   right: 0;
   top: 46px;
   bottom: 0;
-  width: 360px;
+  /* left (not width) so the expand to full screen can animate */
+  left: calc(100% - 360px);
+  transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1);
   background: #fbfbfa;
   border-left: 1px solid #e3e3e1;
   box-shadow: -20px 0 40px -24px rgba(10, 30, 90, 0.3);
@@ -666,5 +668,43 @@ button.tr:hover {
 @media (max-width: 767px) {
   .hero {
     display: none;
+  }
+}
+
+/* Profile expanded to full screen. */
+.panelFull {
+  left: 0;
+}
+/* An applicant's name opens their application. */
+.nameBtn:hover {
+  text-decoration: underline;
+}
+.why {
+  line-height: 1.5;
+}
+.panelBtns {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.panelBtns > button {
+  flex: 1;
+  justify-content: center;
+}
+
+/* The case study's step-by-step showcases: the active step's progress line. */
+.stepBar {
+  transform-origin: left;
+  animation: stepFill var(--step-ms, 4500ms) linear forwards;
+}
+.stepPaused {
+  animation-play-state: paused;
+}
+@keyframes stepFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }

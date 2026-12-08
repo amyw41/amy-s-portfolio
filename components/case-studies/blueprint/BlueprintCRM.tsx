@@ -93,13 +93,27 @@ const I = {
 };
 
 export type CRMFocus = "app" | "filters" | "profile" | "applications" | "brand";
+// A preset state the case study's step-by-step showcases drive the CRM into
+// (Amy, 2026-12-08: show each feature one by one, without the reader having
+// to click around). The CRM stays clickable in every scene.
+export type CRMScene = "directory" | "profile" | "apps" | "appsSelect" | "appDetail";
+
+// What each applicant wrote, by program (fake, like the names).
+const WHY: Record<string, string> = {
+  Tutoring: "I tutored math through high school and want to keep helping students feel confident.",
+  Events: "I love meeting people and helping big days run smoothly.",
+  "Food bank": "My family relied on a food bank once, and I'd like to give back.",
+};
 
 export default function BlueprintCRM({
   focus = "app",
   height: fixedHeight = 720,
   fill = false,
+  scene,
 }: {
   focus?: CRMFocus;
+  /** Drive the CRM into a preset state (the step-by-step showcases). */
+  scene?: CRMScene;
   /** Logical height of the window (scaled with it). */
   height?: number;
   /** Fill the parent's height instead (the case-study header). */
@@ -126,6 +140,8 @@ export default function BlueprintCRM({
   const [skills, setSkills] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [profile, setProfile] = useState<number | null>(focus === "profile" ? 8 : null);
+  const [full, setFull] = useState(false);
+  const [app, setApp] = useState<number | null>(null);
 
   const [status, setStatus] = useState<AppStatus[]>(() => APPLICANTS.map(() => "pending"));
   const [tab, setTab] = useState<AppStatus>("pending");
@@ -133,6 +149,32 @@ export default function BlueprintCRM({
   const [modal, setModal] = useState<null | "accept" | "reject">(null);
   const [reason, setReason] = useState("");
   const [toast, setToast] = useState<null | { verb: string; ids: number[] }>(null);
+
+  // Each showcase step resets the CRM to its scene. The profile step opens
+  // the side panel, then expands it to full screen a beat later.
+  useEffect(() => {
+    if (!scene) return;
+    setFilterOpen(false);
+    setModal(null);
+    setToast(null);
+    setQuery("");
+    setSkills([]);
+    setReason("");
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (scene === "directory" || scene === "profile") {
+      setView("directory");
+      setFull(false);
+      setProfile(scene === "profile" ? 0 : null);
+      if (scene === "profile") t = setTimeout(() => setFull(true), 1800);
+    } else {
+      setView("applications");
+      setTab("pending");
+      setStatus(APPLICANTS.map(() => "pending"));
+      setSelected(scene === "appsSelect" ? [0, 2, 3] : []);
+      setApp(scene === "appDetail" ? 1 : null);
+    }
+    return () => clearTimeout(t);
+  }, [scene]);
 
   const b = BRANDS[brand];
   const showSidebar = focus === "app" || focus === "brand";
@@ -161,6 +203,7 @@ export default function BlueprintCRM({
     setSelected([]);
     setModal(null);
     setReason("");
+    setApp(null);
   };
   const undo = () => {
     if (!toast) return;
@@ -294,7 +337,10 @@ export default function BlueprintCRM({
                     <button
                       key={v.name}
                       className={`${styles.tr} ${styles.dirGrid} ${profile === i ? styles.rowOn : ""}`}
-                      onClick={() => setProfile(i)}
+                      onClick={() => {
+                        setProfile(i);
+                        setFull(false);
+                      }}
                     >
                       <span className={styles.who}>
                         <span className={styles.av}>{initials(v.name)}</span>
@@ -310,11 +356,16 @@ export default function BlueprintCRM({
                 </div>
 
                 {p && (
-                  <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+                  <div
+                    className={`${styles.panel} ${full ? styles.panelFull : ""}`}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className={styles.panelTop}>
                       <span className={styles.muted}>Volunteer profile</span>
                       <span className={styles.panelIcons}>
-                        <Icon d={I.expand} size={15} />
+                        <button onClick={() => setFull((f) => !f)} aria-label="Expand profile">
+                          <Icon d={I.expand} size={15} />
+                        </button>
                         <button onClick={() => setProfile(null)} aria-label="Close profile">
                           <Icon d={I.x} size={16} />
                         </button>
@@ -424,10 +475,10 @@ export default function BlueprintCRM({
                       ) : (
                         <span />
                       )}
-                      <span className={styles.who}>
+                      <button className={`${styles.who} ${styles.nameBtn}`} onClick={() => setApp(i)}>
                         <span className={styles.av}>{initials(a.name)}</span>
                         {a.name}
-                      </span>
+                      </button>
                       <span className={styles.muted}>{email(a.name, brand)}</span>
                       <span className={styles.muted}>{a.program}</span>
                       <span className={styles.muted}>{a.age}</span>
@@ -436,6 +487,55 @@ export default function BlueprintCRM({
                   {shown.length === 0 && <p className={styles.empty}>Nothing here yet.</p>}
                 </div>
 
+                {app !== null && (
+                  <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+                    <div className={styles.panelTop}>
+                      <span className={styles.muted}>Application</span>
+                      <span className={styles.panelIcons}>
+                        <button onClick={() => setApp(null)} aria-label="Close application">
+                          <Icon d={I.x} size={16} />
+                        </button>
+                      </span>
+                    </div>
+                    <div className={styles.who}>
+                      <span className={`${styles.av} ${styles.avBig}`}>{initials(APPLICANTS[app].name)}</span>
+                      <div>
+                        <p className={styles.pName}>{APPLICANTS[app].name}</p>
+                        <span className={styles.muted}>Waiting {APPLICANTS[app].age}</span>
+                      </div>
+                    </div>
+                    <dl className={styles.facts}>
+                      <dt>Email</dt>
+                      <dd>{email(APPLICANTS[app].name, brand)}</dd>
+                      <dt>Program</dt>
+                      <dd>{APPLICANTS[app].program}</dd>
+                    </dl>
+                    <p className={styles.label}>Why they want to volunteer</p>
+                    <p className={styles.why}>{WHY[APPLICANTS[app].program]}</p>
+                    {status[app] === "pending" && (
+                      <div className={styles.panelBtns}>
+                        <button
+                          className={`${styles.btn} ${styles.accept}`}
+                          onClick={() => {
+                            setSelected([app]);
+                            setModal("accept");
+                          }}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          className={`${styles.btn} ${styles.reject}`}
+                          onClick={() => {
+                            setSelected([app]);
+                            setModal("reject");
+                          }}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {modal && (
                   <div className={styles.scrim} onClick={() => setModal(null)}>
                     <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
