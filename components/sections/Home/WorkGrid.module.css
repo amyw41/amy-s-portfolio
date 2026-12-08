@@ -225,8 +225,9 @@
   align-items: baseline;
   /* Name and year together on the left (2026-11-27: the year used to sit at
    * the far right, which left the short caption looking stretched), 8px
-   * apart with no dot between (Amy, 2026-12-03). */
-  gap: 8px;
+   * apart with no dot between (Amy, 2026-12-03); 4px since 2026-12-08 (Amy:
+   * 8px looked too big). */
+  gap: 4px;
   font-size: 14px;
   line-height: 1.45;
 }
