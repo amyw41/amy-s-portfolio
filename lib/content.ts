@@ -50,7 +50,7 @@ export const content = {
         { label: "UW Flow", href: "https://uwflow.com" },
         ", and ",
         { label: "UW Blueprint", href: "https://uwblueprint.org/" },
-        "! Seeking F26 opportunities.",
+        "! Seeking F27 opportunities.",
       ],
       experience: {
         heading: "Experience",
