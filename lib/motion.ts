@@ -459,6 +459,21 @@ export const ROADMAP_FLIP_FADE_S = 0.15;
 // The paper sound as the photo turns over or back (Postcard.tsx), at this
 // volume (0-1).
 export const ROADMAP_PAPER_VOLUME = 0.6;
+// Each paper landing on the load-in (the map's paper, the stamp, the
+// experience card) makes a soft paper sound (Amy, 2026-12-09), started by
+// that paper's own animation starting (animationstart), so it can't drift
+// from what you see. Each is the clip's first ROADMAP_IN_PAPER_SOUND_S, its
+// last ROADMAP_IN_PAPER_SOUND_FADE_S faded, at ROADMAP_IN_PAPER_SOUND_VOLUME
+// (quieter than the flip: three in a row) with its pitch nudged up to
+// ROADMAP_IN_PAPER_SOUND_PITCH_SPREAD either way, so no two sound alike. A
+// sound that can't start within ROADMAP_IN_PAPER_SOUND_LATE_MS of its paper
+// (still loading) is skipped rather than played late. Reduced motion: no
+// load-in, so no sounds.
+export const ROADMAP_IN_PAPER_SOUND_S = 0.35;
+export const ROADMAP_IN_PAPER_SOUND_FADE_S = 0.12;
+export const ROADMAP_IN_PAPER_SOUND_VOLUME = 0.3;
+export const ROADMAP_IN_PAPER_SOUND_PITCH_SPREAD = 0.06;
+export const ROADMAP_IN_PAPER_SOUND_LATE_MS = 60;
 // CyberSea's demo switches (case-studies/cybersea/ModelSwitch.tsx): the
 // knob slides across over MESH_TOGGLE_MS, strong ease-out. Reduced motion:
 // it jumps.

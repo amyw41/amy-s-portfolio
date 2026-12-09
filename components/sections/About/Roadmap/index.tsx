@@ -7,12 +7,17 @@ import ExperienceCard from "./ExperienceCard";
 import MapStage from "./MapStage";
 import Postcard from "./Postcard";
 import styles from "./Roadmap.module.css";
-import type { CSSProperties } from "react";
+import { useRef, type AnimationEvent, type CSSProperties } from "react";
+import { play } from "@/lib/sound";
+import { loadLandingSound } from "./paperSound";
 import {
   EASE_OUT,
   ROADMAP_IN_CARD_DELAY_S,
   ROADMAP_IN_HINT_DELAY_S,
   ROADMAP_IN_HINT_S,
+  ROADMAP_IN_PAPER_SOUND_LATE_MS,
+  ROADMAP_IN_PAPER_SOUND_PITCH_SPREAD,
+  ROADMAP_IN_PAPER_SOUND_VOLUME,
   ROADMAP_IN_PAPER_FROM_SCALE,
   ROADMAP_IN_PAPER_S,
   ROADMAP_IN_RISE_PX,
@@ -49,6 +54,28 @@ function BackHome() {
   );
 }
 
+// The pieces of paper that land on the load-in, each with its paper sound.
+const PAPERS = [styles.paper, styles.postcardWrap, styles.expCard];
+
+/** A soft paper sound as each paper lands on the load-in (lib/motion.ts
+ * ROADMAP_IN_PAPER_SOUND_*), started by that paper's own animation
+ * starting, so it's in step with what you see even if the page is busy.
+ * Once per paper per visit to the page. */
+function usePaperLandings() {
+  const heard = useRef(new Set<Element>());
+  return (e: AnimationEvent) => {
+    const el = e.target as Element;
+    if (heard.current.has(el) || !PAPERS.some((c) => el.classList.contains(c))) return;
+    heard.current.add(el);
+    const at = performance.now();
+    loadLandingSound().then((sound) => {
+      // Still loading by the time it's due: skip it rather than play it late.
+      if (!sound || performance.now() - at > ROADMAP_IN_PAPER_SOUND_LATE_MS) return;
+      play(sound, ROADMAP_IN_PAPER_SOUND_VOLUME, 1 + (Math.random() * 2 - 1) * ROADMAP_IN_PAPER_SOUND_PITCH_SPREAD);
+    });
+  };
+}
+
 /**
  * The About page, "Amy's roadmap" (docs/rebrand/design-system.md "About
  * page"), after Amy's sketch: one scene in the middle of the window, her
@@ -57,8 +84,13 @@ function BackHome() {
  * phones, where it's one scrolling column ending in the site's footer.
  */
 export default function Roadmap() {
+  const onAnimationStart = usePaperLandings();
   return (
-    <div className={`${geist.variable} ${amyHand.variable} ${styles.page}`} style={LOAD_IN_VARS}>
+    <div
+      className={`${geist.variable} ${amyHand.variable} ${styles.page}`}
+      style={LOAD_IN_VARS}
+      onAnimationStart={onAnimationStart}
+    >
       <div className={styles.frame}>
         <BackHome />
         <main className={styles.scene}>

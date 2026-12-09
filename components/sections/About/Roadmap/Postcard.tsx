@@ -17,7 +17,8 @@ import {
   ROADMAP_SCRIM_OPACITY,
   ROADMAP_SCRIM_S,
 } from "@/lib/motion";
-import { decode, makeSound, play, trimLeadingSilence, type Sound } from "@/lib/sound";
+import { play, type Sound } from "@/lib/sound";
+import { loadFlipSound } from "./paperSound";
 import styles from "./Roadmap.module.css";
 
 const copy = content.en.about;
@@ -136,15 +137,6 @@ function openWidth() {
   return Math.floor(Math.min(440, vw - 32, ((vh - 48) * STAMP_W) / STAMP_H));
 }
 
-// The paper sound (floraphonic "paper collect", Amy's pick, 2026-12-03),
-// played when the photo is turned over and when it's turned back, in place
-// of the site's button click. Made once per visit.
-const PAPER_SRC = "/sounds/paper-collect.mp3";
-let paperSound: Promise<Sound | null> | null = null;
-// The file opens with about 0.12s of near-silence (Amy, 2026-12-03: it
-// sounded late), cut off here so it lands with the click.
-const loadPaper = () => (paperSound ??= decode(PAPER_SRC).then((b) => (b ? makeSound(trimLeadingSilence(b), 3) : null)));
-
 // When a move counts as done: once it's still to the eye (within a pixel,
 // half a degree, a few thousandths of its size, and barely moving), not
 // the spring's last invisible creep, so the card is laid flat and sharp
@@ -188,7 +180,7 @@ export default function Postcard() {
   const paper = useRef<Sound | null>(null);
   useEffect(() => {
     let live = true;
-    loadPaper().then((snd) => {
+    loadFlipSound().then((snd) => {
       if (live) paper.current = snd;
     });
     return () => {
