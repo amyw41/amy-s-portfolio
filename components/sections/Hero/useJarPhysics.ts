@@ -293,6 +293,14 @@ function loadBBox(item: JarItemDef): Promise<BBoxPreloadResult> {
  * fires. Releasing much higher lets items graze each other on the way down
  * and drift toward centre before touching down. */
 const PIN_RELEASE_Y_FRACTION = 0.92;
+/** A pinned item inside the mouth that has barely moved down (under
+ * PIN_STALL_SPEED px/step at REFERENCE_WIDTH) for PIN_STALL_TICKS steps in a
+ * row is let go of its lane. The pin pushes it sideways towards its lane, so
+ * one that comes to rest touching the glass (a dropped-out shoe falling back
+ * in, tilted) was pressed into the wall and held up by friction, hanging
+ * there for good (2026-12-09). Let go, it slides down off the wall. */
+const PIN_STALL_SPEED = 0.3;
+const PIN_STALL_TICKS = 20;
 
 /** jostle()'s kick at strength 1, px/step at REFERENCE_WIDTH: every body
  * gets JOSTLE_UP (±30%) upward and up to JOSTLE_SIDE either way, plus up to
@@ -648,6 +656,8 @@ export function useJarPhysics(
       // Previous tick's commanded pin-correction x-velocity, per item.
       // See PIN_CORRECT_SMOOTHING.
       const pinVxById = new Map<string, number>();
+      // Steps in a row each pinned item has been stalled (PIN_STALL_*).
+      const pinStallTicks = new Map<string, number>();
       // Ids teleported by the out-of-bounds respawn this tick — rafTick uses
       // this to skip interpolating across the jump (see its own comment).
       const teleportedIds = new Set<string>();
@@ -1171,8 +1181,13 @@ export function useJarPhysics(
             // Normal sleeping resumes once it enters the jar.
             if (body.isSleeping) Sleeping.set(body, false);
 
-            if (landedIds.has(id) || body.position.y >= pinReleaseYPx) {
+            const stalled =
+              body.position.y > JAR_INTERIOR_POINTS[0].y * height && Math.abs(body.velocity.y) < PIN_STALL_SPEED * scale;
+            const stallTicks = stalled ? (pinStallTicks.get(id) ?? 0) + 1 : 0;
+            pinStallTicks.set(id, stallTicks);
+            if (landedIds.has(id) || body.position.y >= pinReleaseYPx || stallTicks >= PIN_STALL_TICKS) {
               hasEnteredJar.set(id, true);
+              pinStallTicks.delete(id);
             }
           }
 
