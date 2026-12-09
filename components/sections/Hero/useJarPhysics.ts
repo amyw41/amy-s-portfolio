@@ -301,6 +301,11 @@ const PIN_RELEASE_Y_FRACTION = 0.92;
  * there for good (2026-12-09). Let go, it slides down off the wall. */
 const PIN_STALL_SPEED = 0.3;
 const PIN_STALL_TICKS = 20;
+/** An item dropped out of the jar falls back in down its own lane pulled
+ * towards the middle: RETURN_LANE_PULL of the way from its lane to the
+ * jar's centre line (Amy, 2026-12-09: near the edge they caught on the
+ * glass). The load-in's fall keeps the lanes as they are. */
+const RETURN_LANE_PULL = 0.6;
 
 /** jostle()'s kick at strength 1, px/step at REFERENCE_WIDTH: every body
  * gets JOSTLE_UP (±30%) upward and up to JOSTLE_SIDE either way, plus up to
@@ -658,6 +663,13 @@ export function useJarPhysics(
       const pinVxById = new Map<string, number>();
       // Steps in a row each pinned item has been stalled (PIN_STALL_*).
       const pinStallTicks = new Map<string, number>();
+      // Items falling back in after being dropped out: they take the lane
+      // nearer the middle (RETURN_LANE_PULL) until they land.
+      const returnLaneIds = new Set<string>();
+      const laneX = (id: string) => {
+        const lane = TARGET_X_FRACTION[id] ?? 0.5;
+        return (returnLaneIds.has(id) ? lane + (0.5 - lane) * RETURN_LANE_PULL : lane) * width;
+      };
       // Ids teleported by the out-of-bounds respawn this tick — rafTick uses
       // this to skip interpolating across the jump (see its own comment).
       const teleportedIds = new Set<string>();
@@ -1157,7 +1169,7 @@ export function useJarPhysics(
           // off wherever it first grazes something. Once landed the pin
           // drops for good and pure physics takes over.
           if (!hasEnteredJar.get(id)) {
-            const targetX = (TARGET_X_FRACTION[id] ?? 0.5) * width;
+            const targetX = laneX(id);
             // Nudge with a capped velocity rather than teleporting to
             // targetX. A hard per-tick setPosition fights the solver
             // whenever a pinned body is touching something: the solver
@@ -1188,6 +1200,7 @@ export function useJarPhysics(
             if (landedIds.has(id) || body.position.y >= pinReleaseYPx || stallTicks >= PIN_STALL_TICKS) {
               hasEnteredJar.set(id, true);
               pinStallTicks.delete(id);
+              returnLaneIds.delete(id);
             }
           }
 
@@ -1260,8 +1273,9 @@ export function useJarPhysics(
               // Let go first, or the constraint would haul it back down.
               if (dragBody === body) endDrag();
               const item = itemsById.get(id);
+              returnLaneIds.add(id);
               Body.setPosition(body, {
-                x: (TARGET_X_FRACTION[id] ?? 0.5) * width,
+                x: laneX(id),
                 // Above the frozen initial viewport top, not the load-in
                 // point or the live scroll position: scrolling shouldn't
                 // change where this lands.
