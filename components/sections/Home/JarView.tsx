@@ -223,6 +223,10 @@ export default function JarView({
           setStart(false);
           setWarming(false);
           if (popIn) scope.current.style.opacity = "0";
+          // Already above the stage before it's shown: steadyFrames resolves
+          // inside a frame, so the drop's own first frame only comes on the
+          // next one, and the jar flashed at rest in between (2026-12-09).
+          else scope.current.style.transform = `translateY(-${OFF_STAGE})`;
           scope.current.style.visibility = "";
         }
         onLoadInStart?.();
