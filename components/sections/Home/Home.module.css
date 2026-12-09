@@ -263,7 +263,12 @@
  * the sidebar's parts are hidden a little low, and the divider is clipped
  * away from the bottom up (negative side insets keep its wobble). */
 .introHidden > aside > * {
-  opacity: 0;
+  /* 0.01, not 0: too faint to see, but enough that the browser paints the
+   * sidebar now, while the jar warms up. The caption's foil names take a
+   * first visit's graphics chip ~0.3s to paint the first time, which froze
+   * the jar mid-drop when they were first painted as they faded in
+   * (2026-12-09). */
+  opacity: 0.01;
   transform: translateY(var(--intro-rise));
 }
 

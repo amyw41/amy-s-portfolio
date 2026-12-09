@@ -90,6 +90,14 @@ export const JAR_ANTICIPATE_S = 0.12;
 export const JAR_DROP_OUT_S = 0.38;
 export const JAR_JOSTLE_STRENGTH = 1;
 export const JAR_DROP_IN_S = 0.42;
+// The load-in's drop waits (JarView) until the page is drawing smoothly:
+// JAR_DROP_STEADY_FRAMES frames in a row, each under JAR_DROP_STEADY_FRAME_MS,
+// or JAR_DROP_STEADY_MAX_MS at most. A first visit's first paint of the
+// caption's foil (the graphics chip setting up its gradients) froze the
+// screen for ~0.3s, and it used to land mid-drop (2026-12-09).
+export const JAR_DROP_STEADY_FRAMES = 8;
+export const JAR_DROP_STEADY_FRAME_MS = 25;
+export const JAR_DROP_STEADY_MAX_MS = 800;
 export const JAR_LAND_SCALE_X = 1.04;
 export const JAR_LAND_SCALE_Y = 0.92;
 export const JAR_LAND_S = 0.36;

@@ -13,6 +13,9 @@ import {
   JAR_ANTICIPATE_S,
   JAR_ANTICIPATE_SCALE_Y,
   JAR_DROP_IN_S,
+  JAR_DROP_STEADY_FRAMES,
+  JAR_DROP_STEADY_FRAME_MS,
+  JAR_DROP_STEADY_MAX_MS,
   JAR_POP_IN_PX,
   JAR_POP_IN_S,
   JAR_POP_IN_SCALE,
@@ -38,6 +41,25 @@ function jarEase(ease: readonly [number, number, number, number], durationS: num
 
 /** Seconds, scaled by ?slow. */
 const slowS = (s: number) => slowMs(s * 1000) / 1000;
+
+/** Resolves once frames are coming smoothly (JAR_DROP_STEADY_FRAMES in a
+ * row, each under JAR_DROP_STEADY_FRAME_MS), or after JAR_DROP_STEADY_MAX_MS.
+ * The load-in's drop waits on it, so a stall from something painting for the
+ * first time (the caption's foil) passes while the jar is still hidden. */
+function steadyFrames(): Promise<void> {
+  return new Promise((resolve) => {
+    const startedAt = performance.now();
+    let last = startedAt;
+    let streak = 0;
+    const tick = (now: number) => {
+      streak = now - last < JAR_DROP_STEADY_FRAME_MS ? streak + 1 : 0;
+      last = now;
+      if (streak >= JAR_DROP_STEADY_FRAMES || now - startedAt > JAR_DROP_STEADY_MAX_MS) resolve();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
 
 interface JarViewProps {
   /** Arriving from work mode: drop in from above and land before the items
@@ -195,6 +217,7 @@ export default function JarView({
       } else {
         if (warmFirst) {
           await warmed();
+          await steadyFrames();
           if (seq !== sequenceRef.current) return;
           // Ready: stop the warm-up run and drop the jar in from above.
           setStart(false);
