@@ -311,6 +311,10 @@ export default function Postcard() {
       const t = next ? openTarget() : { x: 0, y: 0, scale: 1 };
       if (!t) return;
       unflat();
+      // Straight away, not on the next render: a hover peek fired in
+      // between (the card leaving the mouse as it lifts off) must not take
+      // over the turn.
+      openRef.current = next;
       setOpen(next);
       // Silent with reduced motion, like the jar's clink.
       if (!reduced && paper.current) play(paper.current, ROADMAP_PAPER_VOLUME);
@@ -466,7 +470,7 @@ export default function Postcard() {
   // Hovered (mouse), the closed stamp peeks round (kept when the dragging
   // went, Amy 2026-12-06).
   const peek = (on: boolean) => {
-    if (open || reduced) return;
+    if (openRef.current || reduced) return;
     const to = on ? -ROADMAP_FLIP_PEEK_DEG : 0;
     animate(rotateY, to, { ...spring, ...SETTLE.angle, onComplete: () => rotateY.set(to) });
   };
