@@ -40,6 +40,14 @@ export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 // loaded (they're usually preloaded while the jar sits idle), waiting at
 // most this long (ms) for slow ones.
 export const GRID_COVER_WAIT_MS = 300;
+// Then they wait (painted, at GRID_TILE_WAIT_OPACITY, which is invisible)
+// until the page draws smoothly: GRID_STEADY_FRAMES frames in a row under
+// JAR_DROP_STEADY_FRAME_MS, or GRID_STEADY_MAX_MS at most. A fully
+// transparent card isn't painted, so its first paint (~50-200ms on the GPU)
+// used to land on the first frames of the rise (2026-12-12).
+export const GRID_TILE_WAIT_OPACITY = 0.01;
+export const GRID_STEADY_FRAMES = 3;
+export const GRID_STEADY_MAX_MS = 350;
 
 // Work-mode grid (Home/WorkGrid.tsx): each tile rises GRID_TILE_RISE_PX and
 // scales up from GRID_TILE_SCALE over GRID_TILE_S, all at once.

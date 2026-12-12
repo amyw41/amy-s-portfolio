@@ -11,6 +11,10 @@ interface AutoplayVideoProps {
   /** The poster's `sizes` (next/image). Home passes its cards' own, so the
    * poster is the same file it preloaded. */
   sizes?: string;
+  /** true: hold off loading and playing the video (the poster shows) until
+   * it turns false. Home's cards hold theirs until they've come in, so
+   * starting the video decoders doesn't stall that animation. */
+  hold?: boolean;
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -33,7 +37,7 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
  * once when it's playing from memory (the card is still fading in around it
  * then). Reduced motion: the poster only, no video.
  */
-export default function AutoplayVideo({ src, poster, sizes = "(max-width: 900px) 100vw, 624px" }: AutoplayVideoProps) {
+export default function AutoplayVideo({ src, poster, sizes = "(max-width: 900px) 100vw, 624px", hold = false }: AutoplayVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -46,7 +50,7 @@ export default function AutoplayVideo({ src, poster, sizes = "(max-width: 900px)
   }, []);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || hold) return;
     const video = videoRef.current;
     if (!video) return;
     const memory = preloadedVideo(src);
@@ -71,7 +75,7 @@ export default function AutoplayVideo({ src, poster, sizes = "(max-width: 900px)
       video.removeEventListener("playing", onPlaying);
       video.pause();
     };
-  }, [src, reducedMotion]);
+  }, [src, reducedMotion, hold]);
 
   return (
     <div className={styles.mediaInner}>

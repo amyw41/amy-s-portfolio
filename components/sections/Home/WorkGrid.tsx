@@ -21,6 +21,10 @@ import {
   GRID_TILE_RISE_PX,
   GRID_TILE_S,
   GRID_TILE_SCALE,
+  GRID_TILE_WAIT_OPACITY,
+  GRID_STEADY_FRAMES,
+  GRID_STEADY_MAX_MS,
+  JAR_DROP_STEADY_FRAME_MS,
   EASE_OVERSHOOT,
   HEADING_DROP_PX,
   HEADING_DROP_S,
@@ -210,19 +214,35 @@ export default function WorkGrid({
   const [coversReady, setCoversReady] = useState(false);
   useEffect(() => {
     let done = false;
+    let raf = 0;
+    // Covers in: wait for the page to draw smoothly again (the cards are
+    // painted, invisibly, meanwhile), then they come in.
     const finish = () => {
-      if (!done) {
-        done = true;
-        setCoversReady(true);
-      }
+      if (done) return;
+      done = true;
+      let last = performance.now();
+      const t0 = last;
+      let steady = 0;
+      const tick = (now: number) => {
+        steady = now - last < JAR_DROP_STEADY_FRAME_MS ? steady + 1 : 0;
+        last = now;
+        if (steady >= GRID_STEADY_FRAMES || now - t0 > GRID_STEADY_MAX_MS) setCoversReady(true);
+        else raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
     };
     const timer = window.setTimeout(finish, GRID_COVER_WAIT_MS);
     preloadWorkCovers().then(finish);
     return () => {
       done = true;
       window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
     };
   }, []);
+
+  // The cards' videos start once the cards have come in (their posters show
+  // until then), so starting the video decoders doesn't stall the rise.
+  const [tilesIn, setTilesIn] = useState(stacked);
 
   // The footer is far below the cards, so it's built just after they've
   // come in, at the next quiet moment, not as the work view mounts: building
@@ -252,7 +272,11 @@ export default function WorkGrid({
             },
       },
       tile: {
-        hidden: reduced ? { opacity: 0 } : { opacity: 0, y: GRID_TILE_RISE_PX, scale: GRID_TILE_SCALE },
+        // Not quite 0: a fully transparent card isn't painted, so it would be
+        // painted on the rise's first frames instead of while it waits.
+        hidden: reduced
+          ? { opacity: 0 }
+          : { opacity: GRID_TILE_WAIT_OPACITY, y: GRID_TILE_RISE_PX, scale: GRID_TILE_SCALE },
         shown: () => ({
           opacity: 1,
           y: 0,
@@ -276,6 +300,9 @@ export default function WorkGrid({
         variants={variants.tile}
         initial={stacked ? false : "hidden"}
         animate={stacked || coversReady ? "shown" : "hidden"}
+        onAnimationComplete={(def) => {
+          if (def === "shown") setTilesIn(true);
+        }}
       >
         <Link
           href={tile.href}
@@ -313,7 +340,12 @@ export default function WorkGrid({
              * see MediaFade's `blur`). */}
             <MediaFade blur={false}>
             {tile.cover && tile.video ? (
-              <AutoplayVideo src={tile.video} poster={tile.cover} sizes={small ? SMALL_SIZES : BIG_SIZES} />
+              <AutoplayVideo
+                src={tile.video}
+                poster={tile.cover}
+                sizes={small ? SMALL_SIZES : BIG_SIZES}
+                hold={!tilesIn}
+              />
             ) : tile.cover ? (
               <Image
                 src={tile.cover}
