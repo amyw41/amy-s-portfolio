@@ -1,7 +1,7 @@
 "use client";
 
 import { scrollToTop } from "@/components/ui/SmoothScroll/SmoothScroll";
-import type { Ref } from "react";
+import { Fragment, type Ref } from "react";
 import styles from "./FooterStrip.module.css";
 import FooterLink from "./FooterLink";
 import FooterCarousel from "./FooterCarousel";
@@ -45,7 +45,10 @@ export default function FooterStrip({
     <footer ref={ref} className={`${amyHand.variable} ${styles.strip} ${className}`}>
       <nav className={styles.links} aria-label={content.en.sidebar.social.label}>
         {LINKS.map((link, i) => (
-          <FooterLink key={link.href} href={link.href} label={link.label} seed={40 + i} />
+          <Fragment key={link.href}>
+            {i > 0 && <span className={styles.linkDot} aria-hidden="true">·</span>}
+            <FooterLink href={link.href} label={link.label} seed={40 + i} />
+          </Fragment>
         ))}
       </nav>
       {showBackToTop && !minimal && (

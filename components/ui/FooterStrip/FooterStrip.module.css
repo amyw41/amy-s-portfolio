@@ -1,6 +1,6 @@
 /* The footer (FooterStrip.tsx): a black panel half the window tall, the
  * last section of the page, scrolling up into view like the rest. The links
- * stacked top left, the credit bottom left, "back to top" top right, the
+ * in a row bottom left, right above the credit (Amy, 2026-12-13), "back to top" top right, the
  * item carousel in the middle. Where it sits (and how far it reaches) is up
  * to the page placing it. */
 .strip {
@@ -9,7 +9,7 @@
    * wider than one (narrow tablets), so the carousel stays centred (Amy,
    * 2026-12-03). */
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   height: 50dvh;
   padding: 24px var(--strip-pad-x, var(--stage-pad-x, 24px));
   background: #000;
@@ -23,18 +23,22 @@
 }
 
 .links {
-  grid-area: 1 / 1;
+  grid-area: 3 / 1;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
+  margin-bottom: 12px;
+}
+
+.linkDot {
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* The credit: already in the foil's colours (Foil.module.css), a little
  * bigger than its letters so there's room to move; hovering slides it
  * with the mouse (FooterCredit.tsx sets --credit-shift). */
 .credit {
-  grid-area: 3 / 1;
+  grid-area: 4 / 1;
   /* 14px everywhere (Amy, 2026-12-05); the rest of the strip is 13px. */
   font-size: 14px;
   align-self: end;
@@ -92,7 +96,7 @@ button.backToTopHint:focus-visible {
 /* The carousel, in the middle of the whole panel: an arrow, the item and
  * its caption, an arrow. */
 .carousel {
-  grid-area: 1 / 2 / 4 / 3;
+  grid-area: 1 / 2 / 5 / 3;
   align-self: center;
   display: flex;
   align-items: center;
@@ -207,8 +211,8 @@ button.backToTopHint:focus-visible {
   }
 }
 
-/* On a phone: the links in the top left corner and the credit in the top
- * right (Amy, 2026-12-03), then the carousel centred under them. */
+/* On a phone: the carousel centred, then the links in a row and the
+ * credit under it, both on the left (Amy, 2026-12-13). */
 @media (max-width: 767px) {
   .strip {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -224,9 +228,10 @@ button.backToTopHint:focus-visible {
    * home's menu, each with a hit area filling the gap around it; the arrows' hit areas 44px round their
    * 34px circles. What you see stays the same size. */
   .links {
-    grid-area: 1 / 1;
+    grid-area: 2 / 1 / 3 / -1;
     justify-self: start;
     gap: 8px;
+    margin-bottom: -12px;
     font-size: 15px;
   }
 
@@ -245,13 +250,13 @@ button.backToTopHint:focus-visible {
   }
 
   .credit {
-    grid-area: 1 / 2;
+    grid-area: 3 / 1 / 4 / -1;
     align-self: start;
-    justify-self: end;
+    justify-self: start;
   }
 
   .carousel {
-    grid-area: 2 / 1 / 3 / -1;
+    grid-area: 1 / 1 / 2 / -1;
   }
 
   .backToTop {
@@ -268,7 +273,7 @@ button.backToTopHint:focus-visible {
   /* A case study's floating "back to top" docks here: a row at the very
    * bottom, the doodle's height, so it never sits on the credit. */
   .dock {
-    grid-area: 3 / 1 / 4 / -1;
+    grid-area: 4 / 1 / 5 / -1;
     justify-self: stretch;
     height: 70px;
     margin-top: -12px;
