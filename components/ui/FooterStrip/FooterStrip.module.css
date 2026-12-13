@@ -30,8 +30,9 @@
   gap: 5px;
 }
 
+/* The dots between them: white like the links (Amy, 2026-12-13). */
 .linkDot {
-  color: rgba(255, 255, 255, 0.5);
+  color: #fff;
 }
 
 /* The credit: already in the foil's colours (Foil.module.css), a little
