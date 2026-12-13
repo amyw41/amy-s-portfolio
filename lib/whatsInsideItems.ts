@@ -12,16 +12,16 @@ export interface WhatsInsideItem {
 // product; "chips"/"pineapple" don't say the flavor/brand). Swap in the
 // real names/flavors you'd actually use.
 const NAMES: Record<string, string> = {
-  ballet: "Ballet Shoes",
-  bottle: "Water Bottle",
-  chips: "Chips", // TODO: flavor/brand?
-  "kitty-mirror": "Hello Kitty Mirror",
-  laneige: "Laneige Lip Balm", // TODO: which Laneige product exactly?
-  pineapple: "Pineapple Soda", // TODO: soda, or something else?
-  skullpanda: "Skullpanda Charm", // TODO: keychain, blind-box figure, something else?
-  cam: "Camera", // TODO: digital or film?
-  "bear-hirono": "Hirono Bear",
-  rabbit: "Rabbit Plush", // TODO: plush, or a figure?
+  ballet: "i used to be a ballerina!",
+  bottle: "my lifeline + fav waterbottle lol",
+  chips: "FAV chips",
+  "kitty-mirror": "i used to use this to film content",
+  laneige: "matcha lip balm", // TODO: which Laneige product exactly?
+  pineapple: "pineapple beer is my fav drink...", // TODO: soda, or something else?
+  skullpanda: "my rainbow dash skullpanda!!", // TODO: keychain, blind-box figure, something else?
+  cam: "all the cool girls carry digicams", // TODO: digital or film?
+  "bear-hirono": "hirono bear :3",
+  rabbit: "i <3 white rabbit candy", // TODO: plush, or a figure?
 };
 
 /**
