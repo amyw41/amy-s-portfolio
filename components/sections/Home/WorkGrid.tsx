@@ -34,7 +34,7 @@ import {
   TILE_LIFT_PX,
   WORK_HOVER_IN_MS,
   WORK_HOVER_OUT_MS,
-  WORK_HOVER_WASH,
+  WORK_HOVER_SCALE,
   WORK_EXIT_RISE_PX,
   WORK_EXIT_S,
 } from "@/lib/motion";
@@ -47,7 +47,7 @@ const LIFT_VARS = {
   "--tile-lift": `${TILE_LIFT_PX}px`,
   "--lift-in-ms": `${JAR_LIFT_IN_MS}ms`,
   "--lift-out-ms": `${JAR_LIFT_OUT_MS}ms`,
-  "--hover-wash": WORK_HOVER_WASH,
+  "--hover-scale": WORK_HOVER_SCALE,
   "--hover-in-ms": `${WORK_HOVER_IN_MS}ms`,
   "--hover-out-ms": `${WORK_HOVER_OUT_MS}ms`,
 } as CSSProperties;
@@ -121,6 +121,11 @@ const SMALL_TILES: Tile[] = [
  */
 const WORK_LAYOUT: "equal" | "split" = "equal";
 
+/** false: no visible "What's inside?" (Amy, 2026-12-25); the cards start at
+ * the top, level with the sidebar's star, and the heading stays for screen
+ * readers. true brings it back above the cards. */
+const SHOW_HEADING: boolean = false;
+
 /** "equal": every card in one grid, in order. */
 const EQUAL_TILES: Tile[] = [...PROJECTS.map(projectTile), ...SMALL_TILES.filter((t) => t.id.startsWith("extra-"))];
 
@@ -189,8 +194,8 @@ export default function WorkGrid({
 }) {
   const reduced = useReducedMotion() ?? false;
   // A card hovered with the mouse, or a case study hovered in the sidebar:
-  // that card alone gets the white wash (lightened); the others stay as they
-  // are (flipped 2026-11-26, Amy: it used to whiten the others). No lift here
+  // that card's cover alone zooms out a little (zoomedOut); the others stay
+  // as they are (2026-12-25, Amy: replaces the white wash). No lift here
   // (2026-11-26, Amy: lifting is only for the jar's items). "Extras" picks
   // the teaser extra(s).
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -291,7 +296,7 @@ export default function WorkGrid({
   );
 
   function card(tile: Tile, small: boolean) {
-    const lightened = isPicked(tile);
+    const zoomedOut = isPicked(tile);
     return (
       <motion.li
         key={tile.id}
@@ -326,7 +331,7 @@ export default function WorkGrid({
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
             if (zoom.start({ href: tile.href, slug: tile.id, from: cover, src: tile.cover })) e.preventDefault();
           }}
-          className={`${styles.tile} ${small ? styles.small : ""} ${lightened ? styles.lightened : ""}`}
+          className={`${styles.tile} ${small ? styles.small : ""} ${zoomedOut ? styles.zoomedOut : ""}`}
           style={LIFT_VARS}
         >
           <span
@@ -394,7 +399,7 @@ export default function WorkGrid({
         {/* Drops in from above with a little overshoot, as the jar leaves
          * (brief Part 2.4: the camera panning down into the jar). */}
         <motion.h2
-          className={styles.heading}
+          className={SHOW_HEADING ? styles.heading : styles.headingHidden}
           initial={stacked ? false : reduced ? { opacity: 0 } : { opacity: 0, y: -HEADING_DROP_PX }}
           animate={{ opacity: 1, y: 0 }}
           transition={reduced ? { duration: 0.2 } : slowTransition({ duration: HEADING_DROP_S, ease: EASE_OVERSHOOT })}

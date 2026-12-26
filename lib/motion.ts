@@ -70,13 +70,13 @@ export const JAR_LIFT_SCALE = 1.04;
 export const JAR_LIFT_IN_MS = 400;
 export const JAR_LIFT_OUT_MS = 300;
 export const TILE_LIFT_PX = 6;
-// Work card hover (Home/WorkGrid.module.css .lightened): the hovered card
-// gets a soft white wash, WORK_HOVER_WASH strong, fading in over
-// WORK_HOVER_IN_MS and back out over WORK_HOVER_OUT_MS on a gentle curve, so
-// it eases in instead of flashing white (2026-11-26, Amy: lighter, slower).
-export const WORK_HOVER_WASH = 0.22;
-export const WORK_HOVER_IN_MS = 250;
-export const WORK_HOVER_OUT_MS = 200;
+// Work card hover (Home/WorkGrid.module.css .zoomedOut): the hovered card's
+// cover eases down to WORK_HOVER_SCALE over WORK_HOVER_IN_MS (soft ease-out)
+// and back over WORK_HOVER_OUT_MS (ease-in-out), no rebound; colours stay
+// full (2026-12-25, Amy: replaces the white wash).
+export const WORK_HOVER_SCALE = 0.99;
+export const WORK_HOVER_IN_MS = 400;
+export const WORK_HOVER_OUT_MS = 300;
 
 // The jar's cartoon moves (Home/JarView.tsx, brief Part 2.4).
 // jar → work: anticipation — lift JAR_ANTICIPATE_PX and squash to

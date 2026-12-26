@@ -109,11 +109,12 @@
 /* ---------- mobile: sidebar stacks on top ---------- */
 
 /* Work mode (desktop): the whole page is one scrolling container, with the
- * footer at the end of the work view (WorkGrid.module.css), as wide as the
- * stage. The sidebar and the divider are sticky and never let go: they stay
- * frozen all the way to the bottom, with the footer arriving beside them
- * (Amy, 2026-12-25; the footer used to span the window and push them up,
- * and with only a few cards that was most of the scroll).
+ * footer (the end of the work view, WorkGrid.module.css) right under it,
+ * the full width of the window. The sidebar and the divider are sticky:
+ * they hold still while the cards scroll, then the footer arriving pushes
+ * them up, as part of the same scroll, so they can never drift out of step
+ * with it. Their bottom margins (the footer's 50dvh, see FooterStrip) are
+ * what make them let go exactly as the footer's top edge reaches them.
  * (Before 2026-11-17 the work view scrolled on its own and the sidebar was
  * lifted by a scroll-linked animation, which trailed the scroll by a
  * frame.) [data-work-view] is the work view, only there once the jar has
@@ -133,6 +134,7 @@
     top: 0;
     align-self: start;
     height: 100dvh;
+    margin-bottom: 50dvh;
   }
 
   .frame:has([data-work-view]) > .divider {
@@ -140,7 +142,7 @@
     top: var(--frame-gap);
     align-self: start;
     height: calc(100dvh - 2 * var(--frame-gap));
-    margin-bottom: var(--frame-gap);
+    margin-bottom: calc(var(--frame-gap) + 50dvh);
   }
 
   /* Grows with the work instead of being one screen tall (the jar's size

@@ -24,6 +24,22 @@
   color: #000;
 }
 
+/* No visible heading (WorkGrid.tsx's SHOW_HEADING): kept for screen readers
+ * only, and the cards start at the very top. */
+.headingHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.work .headingHidden + * {
+  margin-top: 0;
+}
+
 /* The end of the list: the footer strip (components/ui/FooterStrip), the
  * full width of the stage (undoing the view's side padding) and flush with
  * its bottom. */
@@ -32,25 +48,33 @@
 }
 
 /* Desktop: the work view doesn't scroll on its own; it's part of the whole
- * page's scroll (Home.module.css). The footer at its end stays in the stage,
- * beside the frozen sidebar, its text lined up with the cards. */
+ * page's scroll (Home.module.css), and the footer at its end reaches back
+ * under the sidebar's column to span the whole window (the sidebar has
+ * been pushed up out of its way by then). */
 @media (min-width: 1072px) {
   .work {
     position: relative;
     inset: auto;
     overflow: visible;
   }
+
+  .footerPlace {
+    margin-left: calc((var(--sidebar-width) + 1px + var(--stage-pad-x)) * -1);
+    /* Text lined up with the sidebar's. */
+    --strip-pad-x: var(--pad-x);
+  }
 }
 
 
 /* "equal" layout (WorkGrid.tsx's WORK_LAYOUT): two equal columns, every
- * case study the same size, 32px between rows and 24px between columns.
+ * case study the same size, 24px between rows and columns alike (Amy,
+ * 2026-12-25; rows were 32px).
  * One column on a narrow stage. */
 .equalGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 32px 24px;
+  gap: 24px;
   margin: 32px 0 0;
   padding: 0;
   list-style: none;
@@ -184,30 +208,16 @@
   object-fit: cover;
 }
 
-/* Lightens the hovered tile with a soft white wash over the cover only
- * (--hover-wash, from lib/motion.ts WORK_HOVER_WASH): its caption stays as
- * it is, so the name stays readable. */
-.cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.lightened .cover::after {
-  opacity: var(--hover-wash);
-}
-
-/* Fades in slower than it fades out, on a gentle curve (not a front-loaded
- * ease-out), so it eases in instead of flashing (lib/motion.ts). */
+/* The hovered tile's cover zooms out a little, in place (--hover-scale, from
+ * lib/motion.ts WORK_HOVER_SCALE); its caption and colours stay as they are.
+ * Reduced motion: it stays still. */
 @media (prefers-reduced-motion: no-preference) {
-  .cover::after {
-    transition: opacity calc(var(--hover-out-ms) * var(--slow, 1)) ease-in-out;
+  .cover {
+    transition: transform calc(var(--hover-out-ms) * var(--slow, 1)) cubic-bezier(0.65, 0, 0.35, 1);
   }
-  .lightened .cover::after {
-    transition-duration: calc(var(--hover-in-ms) * var(--slow, 1));
+  .zoomedOut .cover {
+    transform: scale(var(--hover-scale));
+    transition: transform calc(var(--hover-in-ms) * var(--slow, 1)) cubic-bezier(0.22, 1, 0.36, 1);
   }
   .caption {
     transition: opacity calc(200ms * var(--slow, 1)) ease;
@@ -238,6 +248,8 @@
 }
 
 .year {
+  /* A touch smaller than the title (Amy, 2026-12-25). */
+  font-size: 13px;
   font-weight: 300;
   color: rgba(0, 0, 0, 0.55);
 }
