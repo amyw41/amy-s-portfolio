@@ -32,6 +32,16 @@ body {
   overflow-x: clip;
 }
 
+/* No rubber-band bounce past the top or bottom of the page on a Mac (Amy,
+ * 2026-12-25): it dragged the whole page, sidebar included. Only up/down, so
+ * the two-finger swipe back still works, and only with a mouse or trackpad,
+ * so phones keep pull-to-refresh. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
 /* ---------- phones feel native ---------- */
 
 /* No grey/blue flash over whatever was tapped (every control has its own

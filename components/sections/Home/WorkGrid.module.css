@@ -17,9 +17,10 @@
 
 .heading {
   margin: 0;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.15;
+  /* Same type as the sidebar's intro (--fs-intro, Sidebar.module.css). */
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
   color: #000;
 }
 
@@ -31,20 +32,13 @@
 }
 
 /* Desktop: the work view doesn't scroll on its own; it's part of the whole
- * page's scroll (Home.module.css), and the footer at its end reaches back
- * under the sidebar's column to span the whole window (the sidebar has
- * been pushed up out of its way by then). */
+ * page's scroll (Home.module.css). The footer at its end stays in the stage,
+ * beside the frozen sidebar, its text lined up with the cards. */
 @media (min-width: 1072px) {
   .work {
     position: relative;
     inset: auto;
     overflow: visible;
-  }
-
-  .footerPlace {
-    margin-left: calc((var(--sidebar-width) + 1px + var(--stage-pad-x)) * -1);
-    /* Text lined up with the sidebar's. */
-    --strip-pad-x: var(--pad-x);
   }
 }
 
@@ -274,6 +268,6 @@
   }
 
   .heading {
-    font-size: 22px;
+    font-size: 18px;
   }
 }

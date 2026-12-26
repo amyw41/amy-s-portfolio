@@ -180,8 +180,7 @@
   margin-bottom: var(--space-xl);
 }
 
-/* The title: the site's big heading (home's "What's inside?": 24px,
- * regular). */
+/* The title: the site's big heading (24px, regular). */
 .title {
   margin: 0;
   font-size: 24px;
